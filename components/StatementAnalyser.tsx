@@ -7,6 +7,7 @@ import Stat from './Stat'
 import { HowItWorks } from './PageExtras'
 import { FieldLabel, PercentInput } from './InputPanel'
 import { analyse, combine, type RegularPayment } from '@/lib/statement/analyse'
+import { CANCEL_LINKS } from '@/lib/statement/cancel'
 import { demoTransactions } from '@/lib/statement/demo'
 import { CATEGORY } from '@/lib/statement/merchants'
 import type { Transaction } from '@/lib/statement/types'
@@ -34,11 +35,12 @@ interface Loaded {
 /** A rounded count, so analytics never hold exact figures from someone's statement */
 const bucket = (n: number) => (n < 50 ? '<50' : n < 200 ? '50-199' : n < 500 ? '200-499' : '500+')
 
-function PaymentRow({ p, cancel, onToggle }: { p: RegularPayment; cancel?: boolean; onToggle?: () => void }) {
+function PaymentRow({ p, removed, onToggle }: { p: RegularPayment; removed?: boolean; onToggle?: () => void }) {
+  const cancelLink = CANCEL_LINKS[p.name]
   return (
     <div className="py-3 flex items-start justify-between gap-3 border-t border-black/[0.08] first:border-t-0">
       <div className="min-w-0">
-        <p className={`font-sans text-[15px] text-black truncate ${cancel ? 'line-through text-black/40' : ''}`}>{p.name}</p>
+        <p className={`font-sans text-[15px] text-black truncate ${removed ? 'line-through text-black/40' : ''}`}>{p.name}</p>
         <p className="text-[12px] font-sans text-subdued">
           {FREQ_LABEL[p.frequency]} · {pence(p.amount)}
           {p.frequency === 'once' && ' · could be yearly or new'}
@@ -48,6 +50,14 @@ function PaymentRow({ p, cancel, onToggle }: { p: RegularPayment; cancel?: boole
             </span>
           )}
         </p>
+        {cancelLink && (
+          <p className="text-[12px] font-sans mt-0.5">
+            <a href={cancelLink.url} target="_blank" rel="noopener noreferrer" className="underline text-black hover:text-irn">
+              How to cancel ↗
+            </a>
+            {cancelLink.note && <span className="text-subdued"> · {cancelLink.note}</span>}
+          </p>
+        )}
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
         <span className="font-sans text-[15px] text-black tabular-nums">{money(p.yearlyCost)}/yr</span>
@@ -55,12 +65,12 @@ function PaymentRow({ p, cancel, onToggle }: { p: RegularPayment; cancel?: boole
           <button
             type="button"
             onClick={onToggle}
-            aria-pressed={cancel}
+            aria-pressed={removed}
             className={`text-[12px] font-sans font-bold rounded-full px-3 py-1.5 transition-colors ${
-              cancel ? 'bg-irn text-white' : 'ring-1 ring-inset ring-black/[0.15] text-black hover:bg-black/5'
+              removed ? 'bg-irn text-white' : 'ring-1 ring-inset ring-black/[0.15] text-black hover:bg-black/5'
             }`}
           >
-            {cancel ? 'Cancelling' : 'Cancel?'}
+            {removed ? 'Removed' : 'Remove?'}
           </button>
         )}
       </div>
@@ -78,7 +88,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
-  const [cancelled, setCancelled] = useState<Set<string>>(new Set())
+  const [removed, setRemoved] = useState<Set<string>>(new Set())
   const [savingsRate, setSavingsRate] = useState(4)
   const [showTransactions, setShowTransactions] = useState(false)
   const [bank, setBank] = useState('')
@@ -112,7 +122,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
     }
     setIsDemo(false)
     setFiles(loaded)
-    setCancelled(new Set())
+    setRemoved(new Set())
     setBusy(false)
     if (errors.length) setError(errors.join(' '))
     if (loaded.length) {
@@ -133,7 +143,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
     const txs = demoTransactions()
     setFiles([{ name: 'Example statement', transactions: txs, matched: txs.length - 1, checked: txs.length - 1, minBalance: Math.min(...txs.map((t) => t.balance!)) }])
     setIsDemo(true)
-    setCancelled(new Set())
+    setRemoved(new Set())
     setError(null)
     ph()?.capture('statement_analysed', { tool: 'statement', source: 'demo' })
   }
@@ -141,18 +151,18 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
   function reset() {
     setFiles([])
     setIsDemo(false)
-    setCancelled(new Set())
+    setRemoved(new Set())
     setError(null)
     setShowTransactions(false)
   }
 
   const toggle = (p: RegularPayment) => {
-    setCancelled((prev) => {
+    setRemoved((prev) => {
       const next = new Set(prev)
       if (next.has(p.key)) next.delete(p.key)
       else {
         next.add(p.key)
-        ph()?.capture('subscription_marked_cancel', { tool: 'statement', category: p.category })
+        ph()?.capture('subscription_marked_remove', { tool: 'statement', category: p.category })
       }
       return next
     })
@@ -163,11 +173,11 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
   const others = a?.regular.filter((p) => p.kind === 'other') ?? []
   const regularYearly = a?.regular.reduce((s, p) => s + p.yearlyCost, 0) ?? 0
   const subsYearly = subs.reduce((s, p) => s + p.yearlyCost, 0)
-  const cancelYearly = a?.regular.filter((p) => cancelled.has(p.key)).reduce((s, p) => s + p.yearlyCost, 0) ?? 0
+  const removeYearly = a?.regular.filter((p) => removed.has(p.key)).reduce((s, p) => s + p.yearlyCost, 0) ?? 0
   // Money that never left the account could have been earning interest
   const idle = minBalance !== undefined && minBalance > 500 ? Math.floor(minBalance / 100) * 100 : 0
   const idleInterest = (idle * savingsRate) / 100
-  const couldSave = cancelYearly + idleInterest
+  const couldSave = removeYearly + idleInterest
   const rises = a?.regular.filter((p) => p.priceRise) ?? []
   const billTips = [...new Set(bills.map((b) => b.category))].filter((c) => CATEGORY[c].tip)
   const maxSpend = Math.max(1, ...(a?.spending.map((s) => s.monthly) ?? [1]))
@@ -271,8 +281,8 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
                 From {fmtDate(a.from)} to {fmtDate(a.to)} we found <strong>{a.regular.length} regular payments</strong> costing{' '}
                 <strong>{money(regularYearly)} a year</strong>, including <strong>{subs.length} subscriptions</strong>.
                 {rises.length > 0 && <> <strong>{rises.length}</strong> went up in price.</>}
-                {cancelled.size === 0 && subs.length > 0 && <> Tap <strong>Cancel?</strong> on anything you don&apos;t use to see what you&apos;d save.</>}
-                {cancelYearly > 0 && <> Cancelling the ones you&apos;ve marked saves <strong>{money(cancelYearly)} a year</strong>.</>}
+                {removed.size === 0 && subs.length > 0 && <> Tap <strong>Remove?</strong> on anything you don&apos;t use to see what you&apos;d save.</>}
+                {removeYearly > 0 && <> Removing the ones you&apos;ve marked saves <strong>{money(removeYearly)} a year</strong>.</>}
               </p>
             </Card>
 
@@ -280,7 +290,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
               <Card className="p-5">
                 <h2 className="font-sans font-bold text-[20px] text-black mb-1">Subscriptions</h2>
                 <p className="text-[13px] font-sans text-subdued mb-3">{money(subsYearly)} a year. Mark the ones you don&apos;t use.</p>
-                {subs.map((p) => <PaymentRow key={p.key} p={p} cancel={cancelled.has(p.key)} onToggle={() => toggle(p)} />)}
+                {subs.map((p) => <PaymentRow key={p.key} p={p} removed={removed.has(p.key)} onToggle={() => toggle(p)} />)}
               </Card>
             )}
 
@@ -307,7 +317,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
               <Card className="p-5">
                 <h2 className="font-sans font-bold text-[20px] text-black mb-1">Other regular payments</h2>
                 <p className="text-[13px] font-sans text-subdued mb-3">Direct debits, standing orders and repeat payments we couldn&apos;t put in a group.</p>
-                {others.map((p) => <PaymentRow key={p.key} p={p} cancel={cancelled.has(p.key)} onToggle={() => toggle(p)} />)}
+                {others.map((p) => <PaymentRow key={p.key} p={p} removed={removed.has(p.key)} onToggle={() => toggle(p)} />)}
               </Card>
             )}
 
