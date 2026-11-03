@@ -5,7 +5,7 @@ import type { FaqItem } from './schemas'
 export const RULES_CHECKED = 'Rules and allowances checked against GOV.UK and Budget 2026 (28 October 2026).'
 
 /** "How it works" sections for each main calculator: method, assumptions and limits. */
-export const HOW_IT_WORKS: Record<'compound' | 'mortgage' | 'loan' | 'pension' | 'isa' | 'mixed', FaqItem[]> = {
+export const HOW_IT_WORKS: Record<'compound' | 'mortgage' | 'loan' | 'pension' | 'isa' | 'mixed' | 'statement', FaqItem[]> = {
   compound: [
     {
       question: 'The calculation',
@@ -84,6 +84,28 @@ export const HOW_IT_WORKS: Record<'compound' | 'mortgage' | 'loan' | 'pension' |
       question: 'What it doesn\'t include',
       answer:
         'It assumes money in a stocks and shares ISA is invested, and doesn\'t model Lifetime ISA bonuses or transfers between ISAs. Interest and growth rates are assumed to stay the same each year.',
+    },
+  ],
+  statement: [
+    {
+      question: 'Reading the statement',
+      answer:
+        'PDFs are read in your browser with pdf.js, the PDF reader built into Firefox. Rows are rebuilt from where the text sits on each page, and each row with an amount is a transaction. Money in, money out and balance columns are found from the column headings, or from signs and how the balance changes. Then every running balance is checked against the one before it, so a misread row shows up. CSV files are read the same way using their column names.',
+    },
+    {
+      question: 'Finding regular payments',
+      answer:
+        'Payments to the same company are grouped, ignoring card numbers and references. A group counts as regular if it repeats every week, month, quarter or year at a similar amount, or if it\'s a direct debit or standing order. Subscriptions and bills are recognised from a list of well-known UK company names. Yearly cost is the latest amount times how often it\'s paid. A price rise means the latest payment is more than 2% above the first.',
+    },
+    {
+      question: 'Money sitting idle',
+      answer:
+        'The lowest balance across your statements, rounded down to the nearest £100, is money that was never needed for spending. Interest on it uses the savings rate you choose.',
+    },
+    {
+      question: 'What it doesn\'t do',
+      answer:
+        'It can\'t read scanned paper statements, and it can\'t tell whether you still use a subscription, so you choose what to cancel. Groceries, eating out and other everyday spending are shown by category but not counted as regular payments. It doesn\'t give financial advice.',
     },
   ],
   mixed: [

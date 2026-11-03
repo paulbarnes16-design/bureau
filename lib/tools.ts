@@ -6,6 +6,7 @@ export const MAIN_NAV = [
   { href: '/pension-calculator', title: 'Pension Calculator' },
   { href: '/isa-calculator', title: 'ISA Calculator' },
   { href: '/mixed-income-calculator', title: 'Mixed Income Calculator' },
+  { href: '/statement-analyser', title: 'Statement Analyser' },
 ] as const
 
 /**
@@ -14,6 +15,7 @@ export const MAIN_NAV = [
  */
 export const TOOLS: { href: string; title: string; parent?: string }[] = [
   { href: '/', title: 'Compound interest calculator' },
+  { href: '/statement-analyser', title: 'Bank statement analyser' },
   { href: '/isa-calculator', title: 'ISA calculator' },
   { href: '/isa-calculator/cash-isa-limit-2027', title: 'Cash ISA limit 2027', parent: '/isa-calculator' },
   { href: '/isa-calculator/max-isa-every-year', title: 'Maxing out your ISA', parent: '/isa-calculator' },
