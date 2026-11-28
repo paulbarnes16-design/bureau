@@ -29,13 +29,13 @@ function ChevronDown() {
 
 export function FieldLabel({ label }: { label: string }) {
   return (
-    <div className="flex items-center gap-1.5 mb-2">
-      <span className="text-[13px] font-sans text-black">{label}</span>
+    <div className="flex items-center gap-1 py-0.5 mb-1">
+      <span className="text-[12px] leading-[1.3] font-ui text-black">{label}</span>
     </div>
   )
 }
 
-const inputCls = 'w-full bg-white ring-1 ring-inset ring-black/[0.12] rounded-xl h-12 text-base font-sans text-black outline-none focus:ring-black/[0.30] transition-colors'
+const inputCls = 'w-full bg-elevated-2 ring-1 ring-inset ring-black/[0.06] rounded-lg h-12 text-[15px] font-sans text-black outline-none focus:ring-black/[0.30] transition-colors'
 
 export function CurrencyInput({
   value,
@@ -60,7 +60,7 @@ export function CurrencyInput({
 
   return (
     <div className="relative">
-      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-sans text-black pointer-events-none select-none leading-none">{symbol}</span>
+      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[15px] font-sans text-black pointer-events-none select-none leading-none">{symbol}</span>
       <input
         type="text"
         inputMode="numeric"
@@ -123,7 +123,7 @@ export function PercentInput({
         }}
         onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ''); setDraft(v) }}
       />
-      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-base font-sans text-black pointer-events-none select-none">%</span>
+      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[15px] font-sans text-black pointer-events-none select-none">%</span>
     </div>
   )
 }
@@ -175,7 +175,7 @@ export function DurationInput({
         }}
         onChange={(e) => { const v = e.target.value.replace(/[^\d]/g, ''); setDraft(v) }}
       />
-      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-base font-sans text-black pointer-events-none select-none">{suffix}</span>
+      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[15px] font-sans text-black pointer-events-none select-none">{suffix}</span>
     </div>
   )
 }
@@ -194,14 +194,14 @@ export function SegmentedControl<T extends string>({
 }) {
   const id = useId()
   return (
-    <div className="flex rounded-full ring-1 ring-inset ring-black/[0.12] p-1 gap-1">
+    <div className="flex rounded-full ring-1 ring-inset ring-black/[0.16] p-1 gap-2">
       {options.map((opt) => (
         <button
           key={opt.value}
           type="button"
           onClick={() => onChange(opt.value)}
-          className={`relative flex-1 h-[38px] text-[13px] font-sans rounded-full outline-none ${
-            value === opt.value ? 'text-white' : 'text-black hover:bg-black/5'
+          className={`relative flex-1 h-[32px] text-[12px] font-ui rounded-full outline-none ${
+            value === opt.value ? 'text-background' : 'text-black hover:bg-black/5'
           }`}
         >
           {value === opt.value && (
@@ -245,7 +245,7 @@ export function InputTabs<T extends string>({
             role="tab"
             aria-selected={value === o.value}
             onClick={() => onChange(o.value)}
-            className={`flex-1 pb-3 text-[13px] font-sans text-center outline-none transition-colors ${
+            className={`flex-1 pb-3 text-[12px] font-ui text-center outline-none transition-colors ${
               value === o.value ? 'text-black font-bold' : 'text-black/40'
             }`}
           >
@@ -316,7 +316,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
       {/* Header — hidden in bare mode (sheet renders its own fixed header) */}
       {!bare && (
         <div className={`px-5 pt-5 ${showActions ? 'flex items-center justify-between' : ''}`}>
-          <h2 className="font-sans font-bold text-[20px] text-black">Input values</h2>
+          <h2 className="font-wide text-[18px] leading-none text-black">Input values</h2>
           {showActions && onClose && (
             <button onClick={onClose} className="text-black/40 hover:text-black" aria-label="Close">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
@@ -413,7 +413,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
                 onClick={() => setCurrencyOpen((o) => !o)}
                 className="w-full flex items-center justify-between py-1"
               >
-                <span className="text-sm font-sans text-black">Change currency</span>
+                <span className="text-[12px] leading-[1.3] font-ui text-black">Change currency</span>
                 <motion.span animate={{ rotate: currencyOpen ? 180 : 0 }} transition={{ duration: 0.18 }}>
                   <ChevronDown />
                 </motion.span>
@@ -442,7 +442,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
                             }`}>
                               {c.symbol}
                             </div>
-                            <span className="flex-1 text-left font-sans text-sm text-black">{c.name}</span>
+                            <span className="flex-1 text-left font-ui text-[12px] text-black">{c.name}</span>
                           </button>
                         )
                       })}
@@ -457,7 +457,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
             {/* Inflation toggle */}
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-sm font-sans text-black">Adjust for inflation</span>
+                <span className="text-[12px] leading-[1.3] font-ui text-black">Adjust for inflation</span>
                 <Toggle
                   checked={values.adjustForInflation}
                   onChange={(v) => { onChange({ adjustForInflation: v }); ph()?.capture('inflation_toggled', { enabled: v }) }}
@@ -523,7 +523,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
 
             {/* Deposits at start of period */}
             <div className="flex items-center justify-between">
-              <span className="text-sm font-sans text-black">Deposits at start of period</span>
+              <span className="text-[12px] leading-[1.3] font-ui text-black">Deposits at start of period</span>
               <Toggle
                 checked={values.depositsAtStart}
                 onChange={(v) => onChange({ depositsAtStart: v })}

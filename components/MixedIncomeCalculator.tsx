@@ -73,7 +73,7 @@ function CompareTable({ results, pension }: { results: Record<(typeof STRATEGIES
   const rows = pension > 0 ? [...ROWS, { label: 'Into your pension', value: (e: Extraction) => e.pension }] : ROWS
   return (
     <div className="overflow-x-auto -mx-1 outline-none">
-      <table className="w-full text-sm font-sans border-collapse table-fixed">
+      <table className="w-full text-[11px] font-ui border-collapse table-fixed">
         <colgroup>
           <col className="w-[34%]" />
           <col />
@@ -81,19 +81,19 @@ function CompareTable({ results, pension }: { results: Record<(typeof STRATEGIES
           <col />
         </colgroup>
         <thead>
-          <tr className="bg-black/[0.06]">
-            <th className="text-left text-xs font-bold text-black px-3 py-3"><span className="sr-only">Item</span></th>
+          <tr className="bg-elevated-2">
+            <th className="text-left font-bold text-black px-2 pt-2 pb-6 align-top"><span className="sr-only">Item</span></th>
             {STRATEGIES.map((s) => (
-              <th key={s.key} className="text-left text-xs font-bold text-black px-3 py-3">{s.name}</th>
+              <th key={s.key} className="text-left font-bold text-black px-2 pt-2 pb-6 align-top">{s.name}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={row.label} className={i % 2 === 1 ? 'bg-black/[0.06]' : ''}>
-              <td className={`px-3 py-3 text-black ${row.bold ? 'font-bold' : ''}`}>{row.label}</td>
+            <tr key={row.label} className={i % 2 === 1 ? 'bg-elevated-2' : ''}>
+              <td className={`px-2 py-4 text-black ${row.bold ? 'font-bold' : ''}`}>{row.label}</td>
               {STRATEGIES.map((s) => (
-                <td key={s.key} className={`px-3 py-3 text-black ${row.bold ? 'font-bold' : ''}`}>
+                <td key={s.key} className={`px-2 py-4 text-black ${row.bold ? 'font-bold' : ''}`}>
                   {Math.round(row.value(results[s.key])).toLocaleString('en-GB')}
                 </td>
               ))}

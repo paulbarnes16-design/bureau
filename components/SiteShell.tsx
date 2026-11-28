@@ -45,46 +45,33 @@ export default function SiteShell({
       {allSchemas.map((schema, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       ))}
-      <div className="min-h-screen bg-background px-4 lg:px-10 pt-6 pb-12">
-        <div className="space-y-6 lg:space-y-6">
+      <div className="min-h-screen bg-background px-4 lg:px-10 pb-12">
+        <div className="space-y-6">
 
           <header>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Link href="/" className="font-mamoth text-[24px] leading-none text-black">bureau</Link>
-                <span className="px-1.5 py-0.5 bg-black text-white text-[9px] font-sans font-bold uppercase rounded-[2px] leading-none">
+            <div className="flex items-center justify-between py-6">
+              <div className="flex items-center gap-[13px]">
+                <Link href="/" className="font-wide text-[16px] leading-none lowercase text-black">bureau</Link>
+                <span className="px-1.5 py-0.5 bg-black text-background text-[9px] font-mono font-bold uppercase rounded-[3px] leading-none">
                   Beta
                 </span>
               </div>
               {showTools && <MobileMenu currentHref={navHref} />}
             </div>
-            {showTools && (
-              <nav aria-label="Calculators" className="hidden lg:flex gap-10 mt-1">
-                {MAIN_NAV.map((t) => (
-                  <Link
-                    key={t.href}
-                    href={t.href}
-                    aria-current={t.href === navHref ? 'page' : undefined}
-                    className={`font-sans text-[15px] transition-colors ${t.href === navHref ? 'text-black' : 'text-black/40 hover:text-black'}`}
-                  >
-                    {t.title}
-                  </Link>
-                ))}
-              </nav>
-            )}
             {/*
               Preset pages (e.g. ISA) look exactly like their parent calculator: the header shows the
               parent's name, and the page's own title is kept only as the heading search engines read.
+              Main pages show the short name; the full title stays as the heading search engines read.
             */}
-            {showTools && !isMainPage ? (
+            {showTools ? (
               <>
-                {!headingInPage && <h1 className="sr-only">{title}</h1>}
-                <p className="lg:hidden font-sans text-[15px] font-normal text-black" aria-hidden>
-                  {MAIN_NAV.find((t) => t.href === navHref)?.title}
+                {!(headingInPage && !isMainPage) && <h1 className="sr-only">{title}</h1>}
+                <p className="font-wide text-[24px] lg:text-[32px] leading-none text-black pt-1" aria-hidden>
+                  {MAIN_NAV.find((t) => t.href === navHref)?.name ?? title}
                 </p>
               </>
             ) : (
-              <h1 className={`font-sans text-[15px] font-normal text-black ${showTools ? 'lg:sr-only' : ''}`}>{title}</h1>
+              <h1 className="font-wide text-[24px] lg:text-[32px] leading-none text-black pt-1">{title}</h1>
             )}
           </header>
 
@@ -93,7 +80,7 @@ export default function SiteShell({
           <div className="pt-4 pb-2 lg:grid lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-start-5 lg:col-span-8 space-y-4">
               {showTools && (
-                <nav aria-label="More calculators" className="text-sm font-sans text-black">
+                <nav aria-label="More calculators" className="text-[12px] font-ui text-black">
                   <ul className="flex flex-wrap gap-x-4 gap-y-1">
                     {TOOLS.filter((t) => t.href !== currentHref).map((t) => (
                       <li key={t.href}>
@@ -103,8 +90,8 @@ export default function SiteShell({
                   </ul>
                 </nav>
               )}
-              {reviewed && <p className="text-sm font-sans text-subdued">{reviewed}</p>}
-              <p className="text-sm font-sans text-black leading-relaxed">
+              {reviewed && <p className="text-[12px] font-ui text-subdued">{reviewed}</p>}
+              <p className="text-[12px] font-ui text-black leading-[1.6]">
                 Bureau is for informational purposes only and is not financial advice. We may earn a commission from partner links.
                 <br />
                 <a href="/about" className="underline hover:text-black transition-colors">About</a>

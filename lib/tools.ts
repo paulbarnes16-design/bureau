@@ -1,11 +1,12 @@
 /** The calculators: tabs under the logo on desktop and the mobile menu. */
 export const MAIN_NAV = [
-  { href: '/', title: 'Compound Interest Calculator' },
-  { href: '/mortgage-calculator', title: 'Mortgage Calculator' },
-  { href: '/loan-calculator', title: 'Loan Calculator' },
-  { href: '/pension-calculator', title: 'Pension Calculator' },
-  { href: '/isa-calculator', title: 'ISA Calculator' },
-  { href: '/mixed-income-calculator', title: 'Mixed Income Calculator' },
+  // `name` is the short label used in the nav menu and as the visible page title
+  { href: '/', title: 'Compound Interest Calculator', name: 'Compound interest' },
+  { href: '/mortgage-calculator', title: 'Mortgage Calculator', name: 'Mortgages' },
+  { href: '/loan-calculator', title: 'Loan Calculator', name: 'Loans' },
+  { href: '/pension-calculator', title: 'Pension Calculator', name: 'Pensions' },
+  { href: '/isa-calculator', title: 'ISA Calculator', name: 'ISAs' },
+  { href: '/mixed-income-calculator', title: 'Mixed Income Calculator', name: 'Mixed income' },
 ] as const
 
 /**

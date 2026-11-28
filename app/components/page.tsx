@@ -324,7 +324,7 @@ export default function ComponentsPage() {
         <Section id="results" num="07" title="Results">
           <Card className="p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-sans font-bold text-[20px] text-black">Results</h2>
+              <h2 className="font-wide text-[18px] leading-none text-black">Results</h2>
               {inputs.adjustForInflation && (
                 <span className="px-1.5 py-0.5 bg-black text-white text-[11px] font-sans font-bold rounded-[4px] leading-none">
                   Inflation adjusted
@@ -380,17 +380,17 @@ export default function ComponentsPage() {
                 <thead>
                   <tr className="bg-background">
                     {['Year', 'Deposits', inputs.adjustForInflation ? 'Real interest earned' : 'Interest earned', 'Balance'].map((h) => (
-                      <th key={h} className="text-left text-xs font-bold text-black px-3 py-3 first:rounded-l-lg last:rounded-r-lg">{h}</th>
+                      <th key={h} className="text-left font-bold text-black px-2 pt-2 pb-6 align-top first:rounded-l-lg last:rounded-r-lg">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {result.rows.map((row, i) => (
                     <tr key={row.year} className={i % 2 === 0 ? 'bg-white' : 'bg-background/50'}>
-                      <td className="px-3 py-3 text-black">{row.year}</td>
-                      <td className="px-3 py-3 text-black">{row.deposits.toLocaleString('en-GB')}</td>
-                      <td className="px-3 py-3 text-black">{row.interestEarned.toLocaleString('en-GB')}</td>
-                      <td className="px-3 py-3 text-black">{row.balance.toLocaleString('en-GB')}</td>
+                      <td className="px-2 py-4 text-black">{row.year}</td>
+                      <td className="px-2 py-4 text-black">{row.deposits.toLocaleString('en-GB')}</td>
+                      <td className="px-2 py-4 text-black">{row.interestEarned.toLocaleString('en-GB')}</td>
+                      <td className="px-2 py-4 text-black">{row.balance.toLocaleString('en-GB')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -403,7 +403,7 @@ export default function ComponentsPage() {
         {/* 10 FAQ */}
         <Section id="faq" num="10" title="FAQ">
           <Card className="p-5">
-            <h2 className="font-sans font-bold text-[20px] text-black mb-3">FAQs</h2>
+            <h2 className="font-wide text-[18px] leading-none text-black mb-3">FAQs</h2>
             <FAQ faqs={faqsUK} />
           </Card>
         </Section>

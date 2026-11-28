@@ -75,7 +75,7 @@ export default function ToolScaffold({
         {/* ── Left: inputs (desktop) ── */}
         <div className="hidden lg:block lg:col-span-4">
           <div className="bg-elevated rounded-2xl shadow-card p-5">
-            <h2 className="font-sans font-bold text-[20px] text-black mb-5">Input values</h2>
+            <h2 className="font-wide text-[18px] leading-none text-black mb-5">Input values</h2>
             {inputs(false)}
           </div>
         </div>
@@ -83,15 +83,15 @@ export default function ToolScaffold({
         {/* ── Right: results, chart, table, FAQs ── */}
         <div className="space-y-3 lg:space-y-10 lg:col-span-8">
 
-          <Card className="p-5">
+          <Card className="px-6 py-5">
             {heading ? (
-              <h1 className="font-sans font-bold text-[20px] text-black mb-4">{hasInput ? 'Results' : heading}</h1>
+              <h1 className="font-wide text-[18px] leading-none text-black mb-4">{hasInput ? 'Results' : heading}</h1>
             ) : (
-              <h2 className="font-sans font-bold text-[20px] text-black mb-4">{hasInput ? 'Results' : 'Example'}</h2>
+              <h2 className="font-wide text-[18px] leading-none text-black mb-4">{hasInput ? 'Results' : 'Example'}</h2>
             )}
             <div className="lg:hidden space-y-4 mb-4">{mobileStats}</div>
             <div className="hidden lg:grid grid-cols-2 gap-x-8 gap-y-5 mb-5">{desktopStats}</div>
-            <p className="text-[18px] font-sans text-black leading-relaxed mb-5 lg:mb-0">{summary}</p>
+            <p className="text-[15px] font-sans text-black leading-[1.5] mb-5 lg:mb-0">{summary}</p>
             <button
               onClick={openSheet}
               className="lg:hidden w-full bg-black rounded-full py-3.5 text-sm font-sans font-bold text-white"
@@ -101,14 +101,14 @@ export default function ToolScaffold({
           </Card>
 
           {/* Mobile: chart / table tabs */}
-          <Card className="p-5 lg:hidden">
-            <div className="flex rounded-full ring-1 ring-inset ring-black/[0.12] p-1 gap-1 mb-5">
+          <Card className="px-6 py-5 lg:hidden">
+            <div className="flex rounded-full ring-1 ring-inset ring-black/[0.16] p-1 gap-2 mb-5">
               {(['graph', 'table'] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => { setTab(t); ph()?.capture('analysis_tab_switched', { tab: t, tool }) }}
-                  className={`relative flex-1 h-[38px] text-[13px] font-sans rounded-full outline-none ${
-                    tab === t ? 'text-white' : 'text-black hover:bg-black/5'
+                  className={`relative flex-1 h-[32px] text-[12px] font-ui rounded-full outline-none ${
+                    tab === t ? 'text-background' : 'text-black hover:bg-black/5'
                   }`}
                 >
                   {tab === t && (
@@ -126,17 +126,17 @@ export default function ToolScaffold({
           </Card>
 
           {/* Desktop: chart and table cards */}
-          <Card className="hidden lg:block p-5">
-            <h2 className="font-sans font-bold text-[20px] text-black mb-3">Chart</h2>
+          <Card className="hidden lg:block px-6 py-5">
+            <h2 className="font-wide text-[18px] leading-none text-black mb-3">Chart</h2>
             {chart}
           </Card>
-          <Card className="hidden lg:block p-5">
-            <h2 className="font-sans font-bold text-[20px] text-black mb-3">Table</h2>
+          <Card className="hidden lg:block px-6 py-5">
+            <h2 className="font-wide text-[18px] leading-none text-black mb-3">Table</h2>
             {table}
           </Card>
 
-          <Card className="p-5">
-            <h2 className="font-sans font-bold text-[20px] text-black mb-3">FAQs</h2>
+          <Card className="px-6 py-5">
+            <h2 className="font-wide text-[18px] leading-none text-black mb-3">FAQs</h2>
             <FAQ faqs={faqs} />
             <RelatedQuestions links={related} />
           </Card>
@@ -165,7 +165,7 @@ export default function ToolScaffold({
               className="fixed inset-4 z-40 bg-elevated rounded-2xl shadow-card flex flex-col"
             >
               <div className="flex items-center justify-between px-4 py-4 flex-shrink-0">
-                <h2 className="font-sans font-bold text-[20px] text-black">Input values</h2>
+                <h2 className="font-wide text-[18px] leading-none text-black">Input values</h2>
                 <button onClick={() => setSheetOpen(false)} className="text-black" aria-label="Close">
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
                     <path d="M2 2l14 14M16 2L2 16" />

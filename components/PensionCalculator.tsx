@@ -38,7 +38,7 @@ function downloadCsv(header: string[], lines: (string | number)[][], name: strin
 function AgeTable({ head, rows, onExport }: { head: string[]; rows: (string | number)[][]; onExport: () => void }) {
   return (
     <div className="overflow-x-auto -mx-1 outline-none">
-      <table className="w-full text-sm font-sans border-collapse table-fixed">
+      <table className="w-full text-[11px] font-ui border-collapse table-fixed">
         <colgroup>
           <col className="w-14 lg:w-20" />
           <col />
@@ -46,17 +46,17 @@ function AgeTable({ head, rows, onExport }: { head: string[]; rows: (string | nu
           <col />
         </colgroup>
         <thead>
-          <tr className="bg-black/[0.06]">
+          <tr className="bg-elevated-2">
             {head.map((h) => (
-              <th key={h} className="text-left text-xs font-bold text-black px-3 py-3">{h}</th>
+              <th key={h} className="text-left font-bold text-black px-2 pt-2 pb-6 align-top">{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className={i % 2 === 1 ? 'bg-black/[0.06]' : ''}>
+            <tr key={i} className={i % 2 === 1 ? 'bg-elevated-2' : ''}>
               {row.map((cell, j) => (
-                <td key={j} className="px-3 py-3 text-black">{typeof cell === 'number' ? cell.toLocaleString('en-GB') : cell}</td>
+                <td key={j} className="px-2 py-4 text-black">{typeof cell === 'number' ? cell.toLocaleString('en-GB') : cell}</td>
               ))}
             </tr>
           ))}
@@ -106,7 +106,7 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
   const inflationField = (
     <div>
       <div className="flex items-center justify-between">
-        <span className="text-sm font-sans text-black">{income ? 'Income rises with inflation' : "Show in today's money"}</span>
+        <span className="text-[12px] leading-[1.3] font-ui text-black">{income ? 'Income rises with inflation' : "Show in today's money"}</span>
         <Toggle checked={inputs.adjustForInflation} onChange={(v) => patch({ adjustForInflation: v })} />
       </div>
       {inputs.adjustForInflation && (
@@ -141,7 +141,7 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
           </div>
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-sm font-sans text-black">Take 25% tax-free first</span>
+              <span className="text-[12px] leading-[1.3] font-ui text-black">Take 25% tax-free first</span>
               <p className="text-[11px] font-sans text-subdued">
                 {inputs.takeLumpSum ? `${money(drawdown.lumpSum)} as cash` : 'Draw income from the whole pot'}
               </p>
@@ -189,7 +189,7 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
             <CurrencyInput value={inputs.personal} onChange={(v) => patch({ personal: v })} symbol="£" step={25} />
             <div className="flex items-center justify-between mt-3">
               <div>
-                <span className="text-sm font-sans text-black">Add basic-rate tax relief</span>
+                <span className="text-[12px] leading-[1.3] font-ui text-black">Add basic-rate tax relief</span>
                 <p className="text-[11px] font-sans text-subdued">
                   {inputs.taxRelief ? `£${inputs.personal.toLocaleString('en-GB')} becomes £${Math.round(gross).toLocaleString('en-GB')}` : 'Off'}
                 </p>

@@ -37,7 +37,7 @@ function exportToCsv(rows: IsaYear[]) {
 function YearTable({ rows }: { rows: IsaYear[] }) {
   return (
     <div className="overflow-x-auto -mx-1 outline-none">
-      <table className="w-full text-sm font-sans border-collapse table-fixed">
+      <table className="w-full text-[11px] font-ui border-collapse table-fixed">
         <colgroup>
           <col className="w-14 lg:w-20" />
           <col />
@@ -45,19 +45,19 @@ function YearTable({ rows }: { rows: IsaYear[] }) {
           <col />
         </colgroup>
         <thead>
-          <tr className="bg-black/[0.06]">
+          <tr className="bg-elevated-2">
             {['Year', 'Cash ISA', 'Stocks & shares', 'Total'].map((h) => (
-              <th key={h} className="text-left text-xs font-bold text-black px-3 py-3">{h}</th>
+              <th key={h} className="text-left font-bold text-black px-2 pt-2 pb-6 align-top">{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={r.year} className={i % 2 === 1 ? 'bg-black/[0.06]' : ''}>
-              <td className="px-3 py-3 text-black">{r.year}</td>
-              <td className="px-3 py-3 text-black">{r.cash.toLocaleString('en-GB')}</td>
-              <td className="px-3 py-3 text-black">{r.shares.toLocaleString('en-GB')}</td>
-              <td className="px-3 py-3 text-black">{r.total.toLocaleString('en-GB')}</td>
+            <tr key={r.year} className={i % 2 === 1 ? 'bg-elevated-2' : ''}>
+              <td className="px-2 py-4 text-black">{r.year}</td>
+              <td className="px-2 py-4 text-black">{r.cash.toLocaleString('en-GB')}</td>
+              <td className="px-2 py-4 text-black">{r.shares.toLocaleString('en-GB')}</td>
+              <td className="px-2 py-4 text-black">{r.total.toLocaleString('en-GB')}</td>
             </tr>
           ))}
         </tbody>
@@ -157,7 +157,7 @@ export default function IsaCalculator({ defaults, faqs, startIso, heading, howIt
           </div>
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-sm font-sans text-black">Show in today&apos;s money</span>
+              <span className="text-[12px] leading-[1.3] font-ui text-black">Show in today&apos;s money</span>
               <Toggle checked={inputs.adjustForInflation} onChange={(v) => patch({ adjustForInflation: v })} />
             </div>
             {inputs.adjustForInflation && (
@@ -216,7 +216,7 @@ export default function IsaCalculator({ defaults, faqs, startIso, heading, howIt
         <BarChart
           rows={r.rows}
           series={[
-            { key: 'cash', name: 'Cash ISA', fill: 'rgba(255, 94, 108, 0.3)' },
+            { key: 'cash', name: 'Cash ISA', fill: '#3E5AD5' },
             { key: 'shares', name: 'Stocks & shares ISA', fill: '#FF5E6C' },
           ]}
         />

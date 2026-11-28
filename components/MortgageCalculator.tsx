@@ -54,7 +54,7 @@ const TYPE_OPTIONS: { value: MortgageType; label: string }[] = [
 function YearTable({ rows, tool }: { rows: MortgageYear[]; tool: string }) {
   return (
     <div className="overflow-x-auto -mx-1 outline-none">
-      <table className="w-full text-sm font-sans border-collapse table-fixed">
+      <table className="w-full text-[11px] font-ui border-collapse table-fixed">
         <colgroup>
           <col className="w-14 lg:w-20" />
           <col />
@@ -62,19 +62,19 @@ function YearTable({ rows, tool }: { rows: MortgageYear[]; tool: string }) {
           <col />
         </colgroup>
         <thead>
-          <tr className="bg-black/[0.06]">
+          <tr className="bg-elevated-2">
             {['Year', 'Interest', 'Loan repaid', 'Balance'].map((h) => (
-              <th key={h} className="text-left text-xs font-bold text-black px-3 py-3">{h}</th>
+              <th key={h} className="text-left font-bold text-black px-2 pt-2 pb-6 align-top">{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={row.year} className={i % 2 === 1 ? 'bg-black/[0.06]' : ''}>
-              <td className="px-3 py-3 text-black">{row.year}</td>
-              <td className="px-3 py-3 text-black">{row.interest.toLocaleString('en-GB')}</td>
-              <td className="px-3 py-3 text-black">{row.principal.toLocaleString('en-GB')}</td>
-              <td className="px-3 py-3 text-black">{row.balance.toLocaleString('en-GB')}</td>
+            <tr key={row.year} className={i % 2 === 1 ? 'bg-elevated-2' : ''}>
+              <td className="px-2 py-4 text-black">{row.year}</td>
+              <td className="px-2 py-4 text-black">{row.interest.toLocaleString('en-GB')}</td>
+              <td className="px-2 py-4 text-black">{row.principal.toLocaleString('en-GB')}</td>
+              <td className="px-2 py-4 text-black">{row.balance.toLocaleString('en-GB')}</td>
             </tr>
           ))}
         </tbody>

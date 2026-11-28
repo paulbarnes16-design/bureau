@@ -3,12 +3,12 @@ import CopyButton from './CopyButton'
 /** A labelled result figure, matching the compound interest results card. */
 export default function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <p className="text-sm font-sans text-subdued mb-1">{label}</p>
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-condensed text-[40px] text-black leading-none">{value}</span>
-        <CopyButton value={value} />
+    <div className="flex items-center justify-between gap-3">
+      <div className="space-y-2 min-w-0">
+        <p className="text-[12px] leading-[1.3] font-ui text-subdued">{label}</p>
+        <p className="font-condensed text-[40px] text-black leading-none">{value}</p>
       </div>
+      <CopyButton value={value} />
     </div>
   )
 }

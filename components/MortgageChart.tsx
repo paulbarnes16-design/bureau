@@ -48,7 +48,7 @@ export interface Series {
 }
 
 const MORTGAGE_SERIES: Series[] = [
-  { key: 'cumulativePrincipal', name: 'Loan repaid', fill: 'rgba(255, 94, 108, 0.3)' },
+  { key: 'cumulativePrincipal', name: 'Loan repaid', fill: '#3E5AD5' },
   { key: 'cumulativeInterest', name: 'Interest paid', fill: '#FF5E6C' },
 ]
 
@@ -80,13 +80,13 @@ export default function MortgageChart({
           <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />
           <XAxis
             dataKey={xKey}
-            tick={{ fontSize: 11, fill: '#5E5E5E', fontFamily: 'var(--font-pangram-sans)' }}
+            tick={{ fontSize: 11, fill: '#000000', fontFamily: 'var(--font-ui)' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             tickFormatter={fmtY}
-            tick={{ fontSize: 11, fill: '#5E5E5E', fontFamily: 'var(--font-pangram-sans)' }}
+            tick={{ fontSize: 11, fill: '#000000', fontFamily: 'var(--font-ui)' }}
             axisLine={false}
             tickLine={false}
             width={40}
@@ -97,7 +97,7 @@ export default function MortgageChart({
           <Legend
             wrapperStyle={{ paddingTop: 12 }}
             content={({ payload }) => (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', fontFamily: 'var(--font-pangram-sans)', fontSize: 12, color: '#000', paddingLeft: 40 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', fontFamily: 'var(--font-ui)', fontSize: 11, color: '#000', paddingLeft: 40 }}>
                 {payload?.map((p) => (
                   <div key={p.value} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: p.color, flexShrink: 0 }} />

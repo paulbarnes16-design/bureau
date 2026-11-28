@@ -13,7 +13,7 @@ export default function FAQ({ faqs }: { faqs: FaqItem[] }) {
         <div key={i}>
           <button
             onClick={() => setOpen(open === i ? null : i)}
-            className="w-full flex items-center justify-between gap-4 py-4 text-left group"
+            className="w-full flex items-center justify-between gap-4 py-[18px] text-left group"
             aria-expanded={open === i}
             aria-controls={`faq-answer-${i}`}
           >
@@ -23,12 +23,12 @@ export default function FAQ({ faqs }: { faqs: FaqItem[] }) {
             <motion.span
               animate={{ rotate: open === i ? 45 : 0 }}
               transition={{ duration: 0.18, ease: 'easeInOut' }}
-              className="flex-shrink-0 text-black/40 group-hover:text-irn transition-colors duration-120"
+              className="flex-shrink-0 text-black group-hover:text-irn transition-colors duration-120"
               aria-hidden
             >
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
-                <line x1="7" y1="0" x2="7" y2="14" />
-                <line x1="0" y1="7" x2="14" y2="7" />
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="8" y1="1" x2="8" y2="15" />
+                <line x1="1" y1="8" x2="15" y2="8" />
               </svg>
             </motion.span>
           </button>

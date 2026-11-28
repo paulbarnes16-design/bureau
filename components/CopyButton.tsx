@@ -23,13 +23,12 @@ export default function CopyButton({ value }: { value: string }) {
       aria-label="Copy value"
     >
       {copied ? (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="round">
+        <svg width="24" height="24" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="round" aria-hidden>
           <path d="M3 9l4 4 8-8" />
         </svg>
       ) : (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-          <rect x="6" y="6" width="9" height="9" rx="1.5" />
-          <path d="M4 12H3a1.5 1.5 0 01-1.5-1.5V3A1.5 1.5 0 013 1.5h7.5A1.5 1.5 0 0112 3v1" />
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+          <path d="M14 8a1 1 0 011 1v11a1 1 0 01-.9 1H3a1 1 0 01-1-1V9a1 1 0 011-1h11zM4 19h9v-9H4v9zM20 2a1 1 0 011 1v11a1 1 0 01-.9 1H17v-2h2V4h-9v2H8V3a1 1 0 011-1h11z" />
         </svg>
       )}
     </button>
