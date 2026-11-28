@@ -119,7 +119,7 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
   )
 
   const fields = () => (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <div className="-mt-1">
         <InputTabs options={MODE_OPTIONS} value={inputs.mode} onChange={(v) => patch({ mode: v })} />
       </div>

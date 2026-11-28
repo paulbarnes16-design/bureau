@@ -13,7 +13,7 @@ export default function FAQ({ faqs }: { faqs: FaqItem[] }) {
         <div key={i}>
           <button
             onClick={() => setOpen(open === i ? null : i)}
-            className="w-full flex items-center justify-between gap-4 py-[18px] text-left group"
+            className="w-full flex items-center justify-between gap-4 py-[22px] lg:py-[18px] text-left group"
             aria-expanded={open === i}
             aria-controls={`faq-answer-${i}`}
           >

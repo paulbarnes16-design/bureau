@@ -13,6 +13,7 @@ const mamoth = localFont({
 })
 
 // Pangram Pangram fonts, licensed for web use
+const monumentExtended = localFont({ src: '../fonts/PPMonumentExtended-Black.woff2', weight: '900', variable: '--font-title', display: 'swap' })
 const monumentWide = localFont({ src: '../fonts/PPMonumentWide-Bold.woff2', weight: '700', variable: '--font-wide', display: 'swap' })
 const monumentNarrow = localFont({ src: '../fonts/PPMonumentNarrow-Bold.woff2', weight: '700', variable: '--font-narrow', display: 'swap' })
 const monumentNormal = localFont({
@@ -102,7 +103,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-GB"
-      className={`${mamoth.variable} ${ibmPlexSans.variable} ${ibmPlexSansCondensed.variable} ${monumentWide.variable} ${monumentNarrow.variable} ${monumentNormal.variable} ${fraktionMono.variable}`}
+      className={`${mamoth.variable} ${ibmPlexSans.variable} ${ibmPlexSansCondensed.variable} ${monumentWide.variable} ${monumentExtended.variable} ${monumentNarrow.variable} ${monumentNormal.variable} ${fraktionMono.variable}`}
     >
       <body className="font-sans antialiased">
         {children}

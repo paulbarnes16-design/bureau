@@ -98,7 +98,7 @@ export default function IsaCalculator({ defaults, faqs, startIso, heading, howIt
   const yearlyIn = (inputs.cashMonthly + inputs.sharesMonthly) * 12
 
   const fields = () => (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <div className="-mt-1">
         <InputTabs
           options={[{ value: 'basic', label: 'Basic' }, { value: 'advanced', label: 'Advanced' }]}

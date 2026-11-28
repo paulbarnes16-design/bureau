@@ -221,19 +221,19 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
 
   return (
     <>
-      <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-10 lg:items-start">
+      <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-[minmax(320px,427px)_1fr] lg:gap-[42px] lg:items-start">
 
         {/* ── Left: Input panel (desktop) ── */}
-        <div className="hidden lg:block lg:col-span-4">
+        <div className="hidden lg:block">
           <InputPanel values={inputs} onChange={patch} />
         </div>
 
         {/* ── Right: Results + Analysis + FAQs ── */}
-        <div className="space-y-3 lg:space-y-10 lg:col-span-8">
+        <div className="space-y-6 lg:space-y-10 min-w-0">
 
           {/* Results */}
-          <Card className="px-6 py-5">
-            <div className="flex items-center justify-between mb-4">
+          <Card className="p-4 lg:px-6 lg:py-4">
+            <div className="flex items-center justify-between mb-8 lg:mb-4">
               {heading ? (
                 <h1 className="font-wide text-[18px] leading-none text-black">{hasInput ? 'Results' : heading}</h1>
               ) : (
@@ -426,17 +426,18 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
           }
         }
       }}
-              className="lg:hidden w-full bg-black rounded-full py-3.5 text-sm font-sans font-bold text-white"
+              className="lg:hidden w-full bg-black rounded-full h-12 text-[15px] font-ui font-bold text-white"
             >
-              {hasOpenedSheet ? 'Input values' : 'Get started'}
+              Calculate
             </button>
           </Card>
 
           {/* Analysis: Graph + Table — tabs on mobile, separate cards on desktop */}
 
           {/* Mobile: tabbed */}
-          <Card className="px-6 py-5 lg:hidden">
-            <div className="flex rounded-full ring-1 ring-inset ring-black/[0.16] p-1 gap-2 mb-5">
+          <Card className="p-4 lg:hidden">
+            <h2 className="font-wide text-[18px] leading-none text-black mb-8">Analysis</h2>
+            <div className="flex rounded-full ring-1 ring-inset ring-black/[0.16] p-1 gap-2 mb-8">
               {(['graph', 'table'] as const).map((t) => (
                 <button
                   key={t}
@@ -452,7 +453,7 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                       transition={{ type: 'spring', damping: 30, stiffness: 400 }}
                     />
                   )}
-                  <span className="relative z-10 capitalize">{t === 'graph' ? 'Chart' : 'Table'}</span>
+                  <span className="relative z-10 capitalize">{t === 'graph' ? 'Graph' : 'Table'}</span>
                 </button>
               ))}
             </div>
@@ -519,13 +520,13 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
           </Card>
 
           {/* Desktop: graph card */}
-          <Card className="hidden lg:block px-6 py-5">
-            <h2 className="font-wide text-[18px] leading-none text-black mb-3">Chart</h2>
+          <Card className="hidden lg:block px-6 py-[23px]">
+            <h2 className="font-wide text-[18px] leading-none text-black mb-4">Graph</h2>
             <LineChart rows={result.rows} initialValue={inputs.initialInvestment} inflation={inputs.adjustForInflation} />
           </Card>
 
           {/* Desktop: table card */}
-          <Card className="hidden lg:block px-6 py-5">
+          <Card className="hidden lg:block px-6 py-[23px]">
             <h2 className="font-wide text-[18px] leading-none text-black mb-3">Table</h2>
             <div className="overflow-x-auto -mx-1 outline-none">
               <table className="w-full text-[11px] font-ui border-collapse table-fixed">
@@ -560,8 +561,8 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
           </Card>
 
           {/* FAQs */}
-          <Card className="px-6 py-5">
-            <h2 className="font-wide text-[18px] leading-none text-black mb-3">FAQs</h2>
+          <Card className="p-4 lg:px-6 lg:py-4">
+            <h2 className="font-wide text-[18px] leading-none text-black mb-5 lg:mb-3">FAQs</h2>
             <FAQ faqs={faqs} />
             <RelatedQuestions links={related} />
           </Card>

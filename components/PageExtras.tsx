@@ -32,7 +32,7 @@ export function HowItWorks({ items }: { items?: FaqItem[] }) {
   if (!items?.length) return null
   return (
     <Card className="px-6 py-5">
-      <h2 className="font-wide text-[18px] leading-none text-black mb-3">How it works</h2>
+      <h2 className="font-wide text-[18px] leading-none text-black mb-5 lg:mb-3">How it works</h2>
       <FAQ faqs={items} />
     </Card>
   )

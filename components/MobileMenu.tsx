@@ -33,10 +33,11 @@ export default function MobileMenu({ currentHref }: { currentHref?: string }) {
         aria-expanded={open}
         aria-haspopup="true"
       >
-        calculators
+        <span className="lg:hidden">menu</span>
+        <span className="hidden lg:inline">calculators</span>
         <svg
           width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden
-          className={`transition-transform duration-150 ${open ? 'rotate-90' : '-rotate-90'}`}
+          className={`hidden lg:block transition-transform duration-150 ${open ? 'rotate-90' : '-rotate-90'}`}
         >
           <path d="M10.25 1.75l-6 6 6 6" />
         </svg>

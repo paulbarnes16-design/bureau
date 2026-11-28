@@ -315,7 +315,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
     <motion.div onPanEnd={handlePanEnd} className={bare ? '' : 'bg-elevated rounded-2xl shadow-card overflow-hidden'}>
       {/* Header — hidden in bare mode (sheet renders its own fixed header) */}
       {!bare && (
-        <div className={`px-5 pt-5 ${showActions ? 'flex items-center justify-between' : ''}`}>
+        <div className={`px-4 pt-8 ${showActions ? 'flex items-center justify-between' : ''}`}>
           <h2 className="font-wide text-[18px] leading-none text-black">Input values</h2>
           {showActions && onClose && (
             <button onClick={onClose} className="text-black/40 hover:text-black" aria-label="Close">
@@ -328,7 +328,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
       )}
 
       {/* Basic / Advanced tabs */}
-      <div className={`${bare ? 'mt-0' : 'px-5 mt-4'}`}>
+      <div className={`${bare ? 'mt-0' : 'px-4 mt-4'}`}>
           <InputTabs
             options={[{ value: 'basic', label: 'Basic' }, { value: 'advanced', label: 'Advanced' }]}
             value={inputTab}
@@ -336,7 +336,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
           />
       </div>
 
-      <div className={`${bare ? '' : 'px-5 pb-5'} space-y-5 mt-5`}>
+      <div className={`${bare ? '' : 'px-4 pb-4'} space-y-3 mt-5`}>
         {inputTab === 'basic' ? (
           <>
             {/* Initial Investment */}

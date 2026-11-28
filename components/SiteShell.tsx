@@ -49,9 +49,9 @@ export default function SiteShell({
         <div className="space-y-6">
 
           <header>
-            <div className="flex items-center justify-between py-6">
+            <div className="flex items-center justify-between py-4 lg:py-6">
               <div className="flex items-center gap-[13px]">
-                <Link href="/" className="font-wide text-[16px] leading-none lowercase text-black">bureau</Link>
+                <Link href="/" className="font-wide text-[18px] lg:text-[16px] leading-none lowercase text-black">bureau</Link>
                 <span className="px-1.5 py-0.5 bg-black text-background text-[9px] font-mono font-bold uppercase rounded-[3px] leading-none">
                   Beta
                 </span>
@@ -66,19 +66,19 @@ export default function SiteShell({
             {showTools ? (
               <>
                 {!(headingInPage && !isMainPage) && <h1 className="sr-only">{title}</h1>}
-                <p className="font-wide text-[24px] lg:text-[32px] leading-none text-black pt-1" aria-hidden>
+                <p className="hidden lg:block font-title font-black text-[28px] leading-tight text-black pt-1" aria-hidden>
                   {MAIN_NAV.find((t) => t.href === navHref)?.name ?? title}
                 </p>
               </>
             ) : (
-              <h1 className="font-wide text-[24px] lg:text-[32px] leading-none text-black pt-1">{title}</h1>
+              <h1 className="font-title font-black text-[24px] lg:text-[28px] leading-tight text-black pt-1">{title}</h1>
             )}
           </header>
 
           {children}
 
-          <div className="pt-4 pb-2 lg:grid lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-start-5 lg:col-span-8 space-y-4">
+          <div className="pt-4 pb-2 lg:grid lg:grid-cols-[minmax(320px,427px)_1fr] lg:gap-[42px]">
+            <div className="lg:col-start-2 space-y-4">
               {showTools && (
                 <nav aria-label="More calculators" className="text-[12px] font-ui text-black">
                   <ul className="flex flex-wrap gap-x-4 gap-y-1">
@@ -91,12 +91,12 @@ export default function SiteShell({
                 </nav>
               )}
               {reviewed && <p className="text-[12px] font-ui text-subdued">{reviewed}</p>}
-              <p className="text-[12px] font-ui text-black leading-[1.6]">
+              <p className="text-[12px] font-ui text-black leading-[1.3]">
                 Bureau is for informational purposes only and is not financial advice. We may earn a commission from partner links.
                 <br />
-                <a href="/about" className="underline hover:text-black transition-colors">About</a>
+                <a href="/about" className="inline-block mt-3 font-sans font-semibold text-[13px] underline hover:text-irn transition-colors">About</a>
                 {' · '}
-                <a href="/privacy" className="underline hover:text-black transition-colors">Privacy Policy</a>
+                <a href="/privacy" className="font-sans font-semibold text-[13px] underline hover:text-irn transition-colors">Privacy Policy</a>
               </p>
             </div>
           </div>

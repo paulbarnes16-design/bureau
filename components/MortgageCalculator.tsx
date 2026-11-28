@@ -127,7 +127,7 @@ export default function MortgageCalculator({
   const depositPct = inputs.price > 0 ? (inputs.deposit / inputs.price) * 100 : 0
 
   const fields = () => (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <div>
         <FieldLabel label={isLoan ? 'Price or amount to borrow' : 'Property price'} />
         <CurrencyInput value={inputs.price} onChange={(v) => patch({ price: v })} symbol="£" step={isLoan ? 500 : 5000} />

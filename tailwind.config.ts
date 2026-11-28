@@ -25,6 +25,8 @@ const config: Config = {
         writer:    ['var(--font-writer)', 'serif'],
         mamoth:    ['var(--font-mamoth)', 'serif'],
         // Titles: PP Monument Wide Bold. Labels and small UI text: PP Monument Normal.
+        // Page title: PP Monument Extended Black
+        title:     ['var(--font-title)', 'sans-serif'],
         wide:      ['var(--font-wide)', 'sans-serif'],
         ui:        ['var(--font-ui)', 'sans-serif'],
         // Big result numbers: PP Monument Narrow Bold
