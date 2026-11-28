@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from 'next/font/google'
 import localFont from 'next/font/local'
 import Script from 'next/script'
@@ -27,6 +27,8 @@ const ibmPlexSansCondensed = IBM_Plex_Sans_Condensed({
 })
 
 
+export const viewport: Viewport = { themeColor: '#EDEDED' }
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://bureau.money'),
   title: 'Compound Interest Calculator | bureau.money',
@@ -41,7 +43,10 @@ export const metadata: Metadata = {
     'FIRE calculator',
   ],
   icons: {
-    icon: [{ url: '/favicon.png', type: 'image/png', sizes: '96x96' }],
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.png', type: 'image/png', sizes: '96x96' },
+    ],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   authors: [{ name: 'Bureau' }],

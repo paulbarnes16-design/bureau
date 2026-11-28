@@ -51,10 +51,6 @@ export const LOCALES: Record<string, LocaleConfig> = {
         description: 'Free compound interest calculator. See how your money grows over time.',
       },
       robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
-      icons: {
-        icon: [{ url: '/favicon.png', type: 'image/png', sizes: '96x96' }],
-        apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-      },
     },
     appSchema: buildAppSchema('https://bureau.money', 'Free compound interest calculator. Enter your starting balance, interest rate, and monthly contributions to see exactly how your savings or investments grow over time.', 'GBP'),
     faqSchema: buildFaqSchema(faqsUK),
@@ -92,10 +88,6 @@ export const LOCALES: Record<string, LocaleConfig> = {
         description: 'Free compound interest calculator. See how your money grows over time.',
       },
       robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
-      icons: {
-        icon: [{ url: '/favicon.png', type: 'image/png', sizes: '96x96' }],
-        apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-      },
     },
     appSchema: buildAppSchema('https://bureau.money/us', 'Free compound interest calculator. Enter your starting balance, interest rate, and monthly contributions to see exactly how your savings or investments grow over time.', 'USD'),
     faqSchema: buildFaqSchema(faqsUS),
