@@ -48,7 +48,7 @@ export interface Series {
 }
 
 const MORTGAGE_SERIES: Series[] = [
-  { key: 'cumulativePrincipal', name: 'Loan repaid', fill: '#3E5AD5' },
+  { key: 'cumulativePrincipal', name: 'Loan repaid', fill: 'rgba(255, 94, 108, 0.3)' },
   { key: 'cumulativeInterest', name: 'Interest paid', fill: '#FF5E6C' },
 ]
 

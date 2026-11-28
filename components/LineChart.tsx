@@ -101,7 +101,7 @@ export default function LineChart({ rows, inflation, labels }: {
               </div>
             )}
           />
-          <Bar dataKey="cumulativeDeposits" name={labels?.deposits ?? 'Total deposits'} stackId="a" fill="#3E5AD5" radius={[0, 0, 0, 0]} />
+          <Bar dataKey="cumulativeDeposits" name={labels?.deposits ?? 'Total deposits'} stackId="a" fill="rgba(255, 94, 108, 0.3)" radius={[0, 0, 0, 0]} />
           <Bar dataKey="cumulativeInterest" name={labels?.interest ?? (inflation ? 'Real interest earned' : 'Interest earned')} stackId="a" fill="#FF5E6C" radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
