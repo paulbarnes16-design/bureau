@@ -103,7 +103,7 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
   const capped = inputs.take !== 'all'
 
   const fields = () => (
-    <div className="space-y-3">
+    <div className="contents">{/* spacing comes from the shared Inputs card */}
       <div className="-mt-1">
         <InputTabs
           options={[{ value: 'basic', label: 'Basic' }, { value: 'advanced', label: 'Advanced' }]}

@@ -86,7 +86,7 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
   )
 
   const fields = () => (
-    <div className="space-y-3">
+    <div className="contents">{/* spacing comes from the shared Inputs card */}
       <div className="-mt-1">
         <InputTabs options={MODE_OPTIONS} value={inputs.mode} onChange={(v) => patch({ mode: v })} />
       </div>
