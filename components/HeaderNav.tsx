@@ -33,10 +33,10 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
 
   return (
     <div className="py-4 lg:py-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-[13px]">
-          <Link href="/" className="font-wide text-[18px] lg:text-[16px] leading-none lowercase text-black">bureau</Link>
-          <span className="px-1.5 py-0.5 bg-black text-background text-[9px] font-mono font-bold uppercase rounded-[3px] leading-none">
+      <div className="flex items-end lg:items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Link href="/" className="font-wide text-[12px] leading-none lowercase text-black">bureau</Link>
+          <span className="px-1.5 py-px bg-black text-background text-[9px] font-mono font-bold uppercase rounded-[3px] leading-[13px] lg:leading-normal">
             Beta
           </span>
         </div>
@@ -45,7 +45,7 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
           <button
             type="button"
             onClick={() => { setOpen((o) => !o); if (!open) ph()?.capture('menu_opened') }}
-            className="relative flex items-center gap-1 py-2 font-mono text-[13px] leading-none text-black"
+            className="relative flex items-center gap-1 py-2 font-mono text-[13px] leading-normal text-black"
             aria-expanded={open}
             aria-controls="calculator-menu"
           >

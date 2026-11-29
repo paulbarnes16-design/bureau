@@ -46,27 +46,30 @@ export default function SiteShell({
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       ))}
       <div className="min-h-screen bg-background px-4 lg:px-10 pb-12">
-        <div className="space-y-2 lg:space-y-10">
+        <div className="space-y-4 lg:space-y-10">
 
-          {/* Mobile: header stays pinned with a solid background. Desktop: scrolls away. */}
-          <header className="sticky top-0 z-30 -mx-4 px-4 bg-background lg:static lg:mx-0 lg:px-0">
+          {/* Mobile: only the nav stays pinned, with a solid background. Desktop: scrolls away. */}
+          <header className="sticky top-0 z-30 -mx-4 px-4 bg-background lg:static lg:mx-0 lg:px-0 lg:-mb-4">
             <HeaderNav currentHref={navHref} showTools={showTools} />
-            {/*
-              Preset pages (e.g. ISA) look exactly like their parent calculator: the header shows the
-              parent's name, and the page's own title is kept only as the heading search engines read.
-              Main pages show the short name; the full title stays as the heading search engines read.
-            */}
+          </header>
+
+          {/*
+            Preset pages (e.g. ISA) look exactly like their parent calculator: the visible title is the
+            parent's, and the page's own title is kept only as the heading search engines read.
+            Title: 18px on mobile, 24px on desktop (24px below the nav, 40px above the cards).
+          */}
+          <div>
             {showTools ? (
               <>
                 {!(headingInPage && !isMainPage) && <h1 className="sr-only">{title}</h1>}
-                <p className="hidden lg:block mt-6 font-wide text-[24px] leading-none text-black" aria-hidden>
+                <p className="font-wide text-[18px] leading-[1.2] lg:text-[24px] lg:leading-none text-black" aria-hidden>
                   {MAIN_NAV.find((t) => t.href === navHref)?.heading ?? title}
                 </p>
               </>
             ) : (
-              <h1 className="font-wide text-[24px] leading-none text-black">{title}</h1>
+              <h1 className="font-wide text-[18px] leading-[1.2] lg:text-[24px] lg:leading-none text-black">{title}</h1>
             )}
-          </header>
+          </div>
 
           {children}
 
