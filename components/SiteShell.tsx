@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import MobileMenu from './MobileMenu'
+import HeaderNav from './HeaderNav'
 import { MAIN_NAV, navHrefFor, SITE_URL, TOOLS } from '@/lib/tools'
 import { buildBreadcrumbSchema } from '@/lib/schemas'
 
@@ -49,15 +49,7 @@ export default function SiteShell({
         <div className="space-y-6">
 
           <header>
-            <div className="flex items-center justify-between py-4 lg:py-6">
-              <div className="flex items-center gap-[13px]">
-                <Link href="/" className="font-wide text-[18px] lg:text-[16px] leading-none lowercase text-black">bureau</Link>
-                <span className="px-1.5 py-0.5 bg-black text-background text-[9px] font-mono font-bold uppercase rounded-[3px] leading-none">
-                  Beta
-                </span>
-              </div>
-              {showTools && <MobileMenu currentHref={navHref} />}
-            </div>
+            <HeaderNav currentHref={navHref} showTools={showTools} />
             {/*
               Preset pages (e.g. ISA) look exactly like their parent calculator: the header shows the
               parent's name, and the page's own title is kept only as the heading search engines read.
