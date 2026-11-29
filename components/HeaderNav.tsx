@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { MAIN_NAV } from '@/lib/tools'
@@ -9,16 +9,26 @@ const ph = () => (window as { posthog?: { capture: (e: string, p?: object) => vo
 
 /**
  * Site header: logo on the left, "calculators" (desktop) / "menu" (mobile) on the right.
- * Opening it adds a second row listing the calculators, as in the Figma navigation.
+ * On desktop, opening it adds a second row listing the calculators (Figma navigation).
+ * On mobile, it opens a small card under "menu" instead.
  */
 export default function HeaderNav({ currentHref, showTools }: { currentHref?: string; showTools: boolean }) {
   const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    // Mobile card: tapping anywhere else closes it
+    const onDown = (e: MouseEvent) => {
+      if (window.innerWidth < 1024 && !menuRef.current?.contains(e.target as Node)) setOpen(false)
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('mousedown', onDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('mousedown', onDown)
+    }
   }, [open])
 
   return (
@@ -31,6 +41,7 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
           </span>
         </div>
         {showTools && (
+          <div ref={menuRef} className="relative">
           <button
             type="button"
             onClick={() => { setOpen((o) => !o); if (!open) ph()?.capture('menu_opened') }}
@@ -46,8 +57,40 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
             >
               <path d="M10.25 1.75l-6 6 6 6" />
             </svg>
-            {open && <span className="absolute left-0 right-0 -bottom-[3px] h-[2px] bg-black" aria-hidden />}
+            {open && <span className="absolute left-0 right-0 bottom-0 h-px lg:-bottom-[3px] lg:h-[2px] bg-black" aria-hidden />}
           </button>
+
+          {/* Mobile: card under "menu" */}
+          <AnimatePresence>
+            {open && (
+              <motion.nav
+                aria-label="Calculators"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="lg:hidden absolute right-0 top-full mt-2 z-40 w-56 bg-elevated rounded-2xl shadow-card p-2"
+              >
+                <ul>
+                  {MAIN_NAV.map((t) => (
+                    <li key={t.href}>
+                      <Link
+                        href={t.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={t.href === currentHref ? 'page' : undefined}
+                        className={`block px-3 py-2.5 rounded-lg font-mono text-[13px] lowercase hover:bg-elevated-2 ${
+                          t.href === currentHref ? 'text-black underline underline-offset-4' : 'text-black'
+                        }`}
+                      >
+                        {t.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </motion.nav>
+            )}
+          </AnimatePresence>
+          </div>
         )}
       </div>
 
@@ -60,9 +103,9 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.18, ease: 'easeInOut' }}
-            className="overflow-hidden"
+            className="hidden lg:block overflow-hidden"
           >
-            <ul className="flex flex-wrap gap-x-6 gap-y-3 lg:gap-x-12 pt-6 lg:pt-10">
+            <ul className="flex flex-wrap gap-x-12 gap-y-3 pt-10">
               {MAIN_NAV.map((t) => (
                 <li key={t.href}>
                   <Link
