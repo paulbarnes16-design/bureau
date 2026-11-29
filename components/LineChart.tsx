@@ -12,6 +12,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
+import { CHART_NAVY, CHART_PINK } from '@/lib/chart-colours'
 
 interface Row { year: number; balance: number; deposits: number; cumulativeDeposits: number; interestEarned: number }
 
@@ -96,8 +97,8 @@ export default function LineChart({ rows, inflation, labels }: {
               <ChartLegend className="pl-10" items={(payload ?? []).map((p) => ({ label: String(p.value), color: String(p.color) }))} />
             )}
           />
-          <Bar dataKey="cumulativeDeposits" name={labels?.deposits ?? 'Total deposits'} stackId="a" fill="rgba(255, 94, 108, 0.3)" radius={[0, 0, 0, 0]} />
-          <Bar dataKey="cumulativeInterest" name={labels?.interest ?? (inflation ? 'Real interest earned' : 'Interest earned')} stackId="a" fill="#FF5E6C" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="cumulativeDeposits" name={labels?.deposits ?? 'Total deposits'} stackId="a" fill={CHART_NAVY} radius={[0, 0, 0, 0]} />
+          <Bar dataKey="cumulativeInterest" name={labels?.interest ?? (inflation ? 'Real interest earned' : 'Interest earned')} stackId="a" fill={CHART_PINK} radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

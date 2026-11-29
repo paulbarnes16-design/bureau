@@ -3,6 +3,7 @@
 import ChartLegend from './ui/Legend'
 import { useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
+import { stackColours } from '@/lib/chart-colours'
 
 interface TooltipProps {
   prefix?: string
@@ -45,12 +46,13 @@ function niceTicks(max: number, count = 5): number[] {
 export interface Series {
   key: string
   name: string
-  fill: string
+  /** Optional override; by default colours come from the stack order (see lib/chart-colours) */
+  fill?: string
 }
 
 const MORTGAGE_SERIES: Series[] = [
-  { key: 'cumulativePrincipal', name: 'Loan repaid', fill: 'rgba(255, 94, 108, 0.3)' },
-  { key: 'cumulativeInterest', name: 'Interest paid', fill: '#FF5E6C' },
+  { key: 'cumulativePrincipal', name: 'Loan repaid' },
+  { key: 'cumulativeInterest', name: 'Interest paid' },
 ]
 
 /**
@@ -108,7 +110,7 @@ export default function MortgageChart({
               dataKey={s.key}
               name={s.name}
               stackId="a"
-              fill={s.fill}
+              fill={s.fill ?? stackColours(series.length)[i]}
               radius={i === series.length - 1 ? [3, 3, 0, 0] : undefined}
             />
           ))}

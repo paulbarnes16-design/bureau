@@ -223,7 +223,7 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
             rows={d.rows}
             xKey="age"
             tooltipPrefix="Age "
-            series={[{ key: 'pot', name: real ? "Pot remaining (today's money)" : 'Pot remaining', fill: '#FF5E6C' }]}
+            series={[{ key: 'pot', name: real ? "Pot remaining (today's money)" : 'Pot remaining' }]}
           />
         }
         table={

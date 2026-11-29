@@ -179,8 +179,8 @@ export default function IsaCalculator({ defaults, faqs, startIso, heading, howIt
         <BarChart
           rows={r.rows}
           series={[
-            { key: 'cash', name: 'Cash ISA', fill: 'rgba(255, 94, 108, 0.3)' },
-            { key: 'shares', name: 'Stocks & shares ISA', fill: '#FF5E6C' },
+            { key: 'cash', name: 'Cash ISA' },
+            { key: 'shares', name: 'Stocks & shares ISA' },
           ]}
         />
       }

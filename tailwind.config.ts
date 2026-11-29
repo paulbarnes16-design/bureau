@@ -39,8 +39,10 @@ const config: Config = {
         elevated:     '#FFFFFF',
         'elevated-2': '#F5F5F5',
         subdued:      '#5D5D5D',
-        irn:          '#FF5E6C', // Magenta
-        'irn-30':     'rgba(255, 94, 108, 0.3)', // chart: deposits / principal (not a Figma token yet)
+        irn:          '#F13B68', // Magenta
+        // Stacked bar chart colours (lib/chart-colours.ts)
+        'chart-navy': '#32344D',
+        'chart-amber':'#FFA100',
       },
       boxShadow: {
         // 'Lighting' effect plus the cards' 1px 6% border

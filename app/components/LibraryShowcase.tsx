@@ -17,8 +17,9 @@ const COLOURS = [
   { name: 'Elevated 2', value: '#F5F5F5' },
   { name: 'Subdued', value: '#5D5D5D' },
   { name: 'Black', value: '#000000' },
-  { name: 'Magenta', value: '#FF5E6C' },
-  { name: 'Magenta 30% (chart)', value: 'rgba(255,94,108,0.3)' },
+  { name: 'Magenta', value: '#F13B68' },
+  { name: 'Chart navy', value: '#32344D' },
+  { name: 'Chart amber', value: '#FFA100' },
   { name: 'Border 6%', value: 'rgba(0,0,0,0.06)' },
   { name: 'Border 16%', value: 'rgba(0,0,0,0.16)' },
 ]
@@ -137,7 +138,7 @@ export default function LibraryShowcase() {
           </Card>
         </Section>
         <Section name="Legend">
-          <Card as="div"><Legend items={[{ label: 'Total deposits', color: 'rgba(255,94,108,0.3)' }, { label: 'Interest earned', color: '#FF5E6C' }]} /></Card>
+          <Card as="div"><Legend items={[{ label: 'Deposits', color: '#32344D' }, { label: 'Compound interest', color: '#F13B68' }, { label: 'Third series', color: '#FFA100' }]} /></Card>
         </Section>
       </div>
 

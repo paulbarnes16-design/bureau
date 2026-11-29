@@ -181,12 +181,10 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
     const e = results[s.key]
     return {
       name: s.name,
-      keep: Math.round(e.keep),
+      // Three series to match the chart colours: kept (incl. left in company), pension, all tax
+      keep: Math.round(e.keep + e.leftInCompany),
       pension: Math.round(e.pension),
-      left: Math.round(e.leftInCompany),
-      corporationTax: Math.round(e.corporationTax),
-      ni: Math.round(e.employerNI + e.employeeNI),
-      personalTax: Math.round(e.incomeTax + e.dividendTax),
+      tax: Math.round(e.totalTax),
     }
   })
 
@@ -222,12 +220,9 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
           xKey="name"
           tooltipPrefix=""
           series={[
-            { key: 'keep', name: 'You keep', fill: '#FF5E6C' },
-            ...(inputs.pension > 0 ? [{ key: 'pension', name: 'Pension', fill: 'rgba(255, 94, 108, 0.6)' }] : []),
-            ...(capped ? [{ key: 'left', name: 'Left in company', fill: 'rgba(255, 94, 108, 0.3)' }] : []),
-            { key: 'corporationTax', name: 'Corporation tax', fill: 'rgba(0, 0, 0, 0.7)' },
-            { key: 'ni', name: 'NI', fill: 'rgba(0, 0, 0, 0.4)' },
-            { key: 'personalTax', name: 'Income and dividend tax', fill: 'rgba(0, 0, 0, 0.18)' },
+            { key: 'keep', name: capped ? 'You keep and left in company' : 'You keep' },
+            ...(inputs.pension > 0 ? [{ key: 'pension', name: 'Pension' }] : []),
+            { key: 'tax', name: 'Tax and NI' },
           ]}
         />
       }
