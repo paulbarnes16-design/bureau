@@ -4,15 +4,17 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { MAIN_NAV } from '@/lib/tools'
+import Tag from './Tag'
 
 const ph = () => (window as { posthog?: { capture: (e: string, p?: object) => void } }).posthog
 
 /**
+ * Figma: Navigation (Default, Variant2 open, Variant3 mobile).
  * Site header: logo on the left, "calculators" (desktop) / "menu" (mobile) on the right.
  * On desktop, opening it adds a second row listing the calculators (Figma navigation).
  * On mobile, it opens a small card under "menu" instead.
  */
-export default function HeaderNav({ currentHref, showTools }: { currentHref?: string; showTools: boolean }) {
+export default function Navigation({ currentHref, showTools }: { currentHref?: string; showTools: boolean }) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -35,17 +37,15 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
     <div className="py-4 lg:py-6">
       <div className="flex items-end lg:items-center justify-between">
         <div className="flex items-center gap-2">
-          <Link href="/" className="font-wide text-[12px] leading-none lowercase text-black">bureau</Link>
-          <span className="px-1.5 py-px bg-black text-background text-[9px] font-mono font-bold uppercase rounded-[3px] leading-[13px] lg:leading-normal">
-            Beta
-          </span>
+          <Link href="/" className="text-logo lowercase text-black">bureau</Link>
+          <Tag variant="nav">Beta</Tag>
         </div>
         {showTools && (
           <div ref={menuRef} className="relative">
           <button
             type="button"
             onClick={() => { setOpen((o) => !o); if (!open) ph()?.capture('menu_opened') }}
-            className="relative flex items-center gap-1 py-2 font-mono text-[13px] leading-4 text-black"
+            className="relative flex items-center gap-1 py-2 text-nav text-black"
             aria-expanded={open}
             aria-controls="calculator-menu"
           >
@@ -78,7 +78,7 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
                         href={t.href}
                         onClick={() => setOpen(false)}
                         aria-current={t.href === currentHref ? 'page' : undefined}
-                        className={`block px-3 py-2.5 rounded-lg font-mono text-[13px] lowercase hover:bg-elevated-2 ${
+                        className={`block px-3 py-2.5 rounded-lg text-nav lowercase hover:bg-elevated-2 ${
                           t.href === currentHref ? 'text-black underline underline-offset-4' : 'text-black'
                         }`}
                       >
@@ -112,7 +112,7 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
                     href={t.href}
                     onClick={() => setOpen(false)}
                     aria-current={t.href === currentHref ? 'page' : undefined}
-                    className="block font-mono text-[13px] leading-4 lowercase text-black hover:text-irn transition-colors"
+                    className="block text-nav lowercase text-black hover:text-irn transition-colors"
                   >
                     {t.name}
                   </Link>

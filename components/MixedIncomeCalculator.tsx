@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import Stat from './Stat'
 import ToolScaffold from './ToolScaffold'
-import type { RelatedLink } from './PageExtras'
+import type { RelatedLink } from './ui'
 import { useToolState } from './useToolState'
-import { CurrencyInput, FieldLabel, InputTabs, SegmentedControl } from './InputPanel'
+import { CurrencyInput, FieldHint, DataTable, FieldTitle, InputTabs, SecondaryButton, TabBar, ValueRow } from './ui'
 import {
   calculateMixed,
   HIGHER_RATE_START,
@@ -72,44 +71,15 @@ function exportToCsv(results: Record<(typeof STRATEGIES)[number]['key'], Extract
 function CompareTable({ results, pension }: { results: Record<(typeof STRATEGIES)[number]['key'], Extraction>; pension: number }) {
   const rows = pension > 0 ? [...ROWS, { label: 'Into your pension', value: (e: Extraction) => e.pension }] : ROWS
   return (
-    <div className="overflow-x-auto -mx-1 outline-none">
-      <table className="w-full text-[11px] font-ui border-collapse table-fixed">
-        <colgroup>
-          <col className="w-[34%]" />
-          <col />
-          <col />
-          <col />
-        </colgroup>
-        <thead>
-          <tr className="bg-elevated-2">
-            <th className="text-left font-bold text-black px-2 pt-2 pb-6 align-top"><span className="sr-only">Item</span></th>
-            {STRATEGIES.map((s) => (
-              <th key={s.key} className="text-left font-bold text-black px-2 pt-2 pb-6 align-top">{s.name}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={row.label} className={i % 2 === 1 ? 'bg-elevated-2' : ''}>
-              <td className={`px-2 py-4 text-black ${row.bold ? 'font-bold' : ''}`}>{row.label}</td>
-              {STRATEGIES.map((s) => (
-                <td key={s.key} className={`px-2 py-4 text-black ${row.bold ? 'font-bold' : ''}`}>
-                  {Math.round(row.value(results[s.key])).toLocaleString('en-GB')}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="px-3 pt-3 pb-1">
-        <button
-          onClick={() => exportToCsv(results, pension)}
-          className="text-[13px] font-ui font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
-        >
-          Export to CSV
-        </button>
-      </div>
-    </div>
+    <DataTable
+      firstColumn="w-[34%]"
+      columns={[<span key="item" className="sr-only">Item</span>, ...STRATEGIES.map((s) => s.name)]}
+      rows={rows.map((row) => {
+        const cells = [row.label, ...STRATEGIES.map((s) => Math.round(row.value(results[s.key])).toLocaleString('en-GB'))]
+        return row.bold ? cells.map((c, i) => <strong key={i}>{c}</strong>) : cells
+      })}
+      footer={<SecondaryButton onClick={() => exportToCsv(results, pension)}>Export to CSV</SecondaryButton>}
+    />
   )
 }
 
@@ -144,18 +114,18 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
       {tab === 'basic' ? (
         <>
           <div>
-            <FieldLabel label="Salary from your PAYE job" />
+            <FieldTitle label="Salary from your PAYE job" />
             <CurrencyInput value={inputs.jobSalary} onChange={(v) => patch({ jobSalary: v })} symbol="£" step={1000} />
-            <p className="text-[11px] font-ui text-subdued mt-1.5">Before tax, for the 2026/27 tax year</p>
+            <FieldHint>Before tax, for the 2026/27 tax year</FieldHint>
           </div>
           <div>
-            <FieldLabel label="Company profit before paying yourself" />
+            <FieldTitle label="Company profit before paying yourself" />
             <CurrencyInput value={inputs.profit} onChange={(v) => patch({ profit: v })} symbol="£" step={1000} />
-            <p className="text-[11px] font-ui text-subdued mt-1.5">Income minus business costs, for this year</p>
+            <FieldHint>Income minus business costs, for this year</FieldHint>
           </div>
           <div>
-            <FieldLabel label="How much to take out" />
-            <SegmentedControl
+            <FieldTitle label="How much to take out" />
+            <TabBar
               options={TAKE_OPTIONS}
               value={inputs.take}
               onChange={(v) => {
@@ -163,24 +133,24 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
                 ph()?.capture('take_mode_changed', { tool: 'mixed', take: v })
               }}
             />
-            <p className="text-[11px] font-ui text-subdued mt-1.5">{TAKE_HINTS[inputs.take]}</p>
+            <FieldHint>{TAKE_HINTS[inputs.take]}</FieldHint>
           </div>
         </>
       ) : (
         <>
           <div>
-            <FieldLabel label="Company pension contribution" />
+            <FieldTitle label="Company pension contribution" />
             <CurrencyInput value={inputs.pension} onChange={(v) => patch({ pension: v })} symbol="£" step={1000} />
-            <p className={`text-[11px] font-ui mt-1.5 ${inputs.pension > PENSION_ANNUAL_ALLOWANCE ? 'text-irn' : 'text-subdued'}`}>
+            <FieldHint warn={inputs.pension > PENSION_ANNUAL_ALLOWANCE}>
               {inputs.pension > PENSION_ANNUAL_ALLOWANCE
                 ? `Over the ${money(PENSION_ANNUAL_ALLOWANCE)} annual allowance`
                 : 'Paid by your company into your pension, free of tax and NI'}
-            </p>
+            </FieldHint>
           </div>
           <div>
-            <FieldLabel label="Profits kept from earlier years" />
+            <FieldTitle label="Profits kept from earlier years" />
             <CurrencyInput value={inputs.retained} onChange={(v) => patch({ retained: v })} symbol="£" step={1000} />
-            <p className="text-[11px] font-ui text-subdued mt-1.5">After corporation tax. Can be paid out as dividends</p>
+            <FieldHint>After corporation tax. Can be paid out as dividends</FieldHint>
           </div>
         </>
       )}
@@ -238,22 +208,22 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
       inputs={fields}
       mobileStats={
         <>
-          <Stat label="You keep" value={money(best.keep)} />
-          <Stat label="Best salary from your company" value={money(best.salary)} />
+          <ValueRow label="You keep" value={money(best.keep)} />
+          <ValueRow label="Best salary from your company" value={money(best.salary)} />
         </>
       }
       desktopStats={
         <>
-          <Stat label="You keep" value={money(best.keep)} />
-          <Stat label="Total tax and NI" value={money(best.totalTax)} />
-          <Stat label="Best salary from your company" value={money(best.salary)} />
-          <Stat label="Dividends" value={money(best.dividends)} />
+          <ValueRow label="You keep" value={money(best.keep)} />
+          <ValueRow label="Total tax and NI" value={money(best.totalTax)} />
+          <ValueRow label="Best salary from your company" value={money(best.salary)} />
+          <ValueRow label="Dividends" value={money(best.dividends)} />
           {inputs.pension > 0 ? (
-            <Stat label="Into your pension" value={money(best.pension)} />
+            <ValueRow label="Into your pension" value={money(best.pension)} />
           ) : (
-            <Stat label="Better off vs dividends only" value={money(Math.max(0, r.betterOff))} />
+            <ValueRow label="Better off vs dividends only" value={money(Math.max(0, r.betterOff))} />
           )}
-          <Stat label="Left in company" value={money(best.leftInCompany)} />
+          <ValueRow label="Left in company" value={money(best.leftInCompany)} />
         </>
       }
       summary={summary}

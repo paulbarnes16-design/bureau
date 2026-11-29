@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { DM_Sans } from 'next/font/google'
 import localFont from 'next/font/local'
 import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
@@ -7,8 +6,6 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 
 // Pangram Pangram fonts, licensed for web use
-// DM Sans: body copy as used in the Figma components (inputs, FAQs, links, chart labels)
-const dmSans = DM_Sans({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-dm', display: 'swap' })
 const monumentWide = localFont({ src: '../fonts/PPMonumentWide-Bold.woff2', weight: '700', variable: '--font-wide', display: 'swap' })
 const monumentNarrow = localFont({ src: '../fonts/PPMonumentNarrow-Bold.woff2', weight: '700', variable: '--font-narrow', display: 'swap' })
 const monumentNormal = localFont({
@@ -84,9 +81,9 @@ export default function RootLayout({
   return (
     <html
       lang="en-GB"
-      className={`${dmSans.variable} ${monumentWide.variable} ${monumentNarrow.variable} ${monumentNormal.variable} ${fraktionMono.variable}`}
+      className={`${monumentWide.variable} ${monumentNarrow.variable} ${monumentNormal.variable} ${fraktionMono.variable}`}
     >
-      <body className="font-sans antialiased">
+      <body className="font-ui antialiased">
         {children}
         <Analytics />
         <SpeedInsights />

@@ -1,5 +1,6 @@
 'use client'
 
+import ChartLegend from './ui/Legend'
 import { useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 
@@ -13,7 +14,7 @@ interface TooltipProps {
 function CustomTooltip({ prefix = 'Year ', active, payload, label }: TooltipProps) {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white border border-black/10 rounded-xl p-3 shadow-md text-sm font-sans">
+    <div className="bg-elevated rounded-xl shadow-card p-3 text-body-small text-black">
       <p className="font-bold text-black mb-1.5">{prefix}{label}</p>
       {payload.map((p) => (
         <div key={p.name} className="flex items-center justify-between gap-6">
@@ -80,13 +81,13 @@ export default function MortgageChart({
           <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />
           <XAxis
             dataKey={xKey}
-            tick={{ fontSize: 11, fontWeight: 700, fill: '#000000', fontFamily: 'var(--font-ui)' }}
+            tick={{ fontSize: 11, fontWeight: 700, fill: '#000000', fontFamily: 'var(--font-fraktion)' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             tickFormatter={fmtY}
-            tick={{ fontSize: 9, fill: 'rgba(0,0,0,0.7)', fontFamily: 'var(--font-dm)' }}
+            tick={{ fontSize: 9, fill: 'rgba(0,0,0,0.7)', fontFamily: 'var(--font-ui)' }}
             axisLine={false}
             tickLine={false}
             width={40}
@@ -97,14 +98,7 @@ export default function MortgageChart({
           <Legend
             wrapperStyle={{ paddingTop: 12 }}
             content={({ payload }) => (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', fontFamily: 'var(--font-dm)', fontSize: 11, color: '#000', paddingLeft: 40 }}>
-                {payload?.map((p) => (
-                  <div key={p.value} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: p.color, flexShrink: 0 }} />
-                    {p.value}
-                  </div>
-                ))}
-              </div>
+              <ChartLegend className="pl-10" items={(payload ?? []).map((p) => ({ label: String(p.value), color: String(p.color) }))} />
             )}
           />
           {series.map((s, i) => (

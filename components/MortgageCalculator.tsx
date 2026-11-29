@@ -2,11 +2,10 @@
 
 import { useMemo } from 'react'
 import dynamic from 'next/dynamic'
-import Stat from './Stat'
 import ToolScaffold from './ToolScaffold'
-import type { RelatedLink } from './PageExtras'
+import type { RelatedLink } from './ui'
 import { useToolState } from './useToolState'
-import { CurrencyInput, DurationInput, FieldLabel, PercentInput, SegmentedControl } from './InputPanel'
+import { CurrencyInput, FieldHint, DataTable, DurationInput, FieldTitle, PercentInput, SecondaryButton, TabBar, ValueRow } from './ui'
 import { calculateMortgage, mortgageCodec, type MortgageInputs, type MortgageType, type MortgageYear } from '@/lib/mortgage'
 import type { FaqItem } from '@/lib/schemas'
 
@@ -53,41 +52,11 @@ const TYPE_OPTIONS: { value: MortgageType; label: string }[] = [
 
 function YearTable({ rows, tool }: { rows: MortgageYear[]; tool: string }) {
   return (
-    <div className="overflow-x-auto -mx-1 outline-none">
-      <table className="w-full text-[11px] font-ui border-collapse table-fixed">
-        <colgroup>
-          <col className="w-14 lg:w-20" />
-          <col />
-          <col />
-          <col />
-        </colgroup>
-        <thead>
-          <tr className="bg-elevated-2">
-            {['Year', 'Interest', 'Loan repaid', 'Balance'].map((h) => (
-              <th key={h} className="text-left font-bold text-black px-2 pt-2 pb-6 align-top">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={row.year} className={i % 2 === 1 ? 'bg-elevated-2' : ''}>
-              <td className="px-2 py-4 text-black">{row.year}</td>
-              <td className="px-2 py-4 text-black">{row.interest.toLocaleString('en-GB')}</td>
-              <td className="px-2 py-4 text-black">{row.principal.toLocaleString('en-GB')}</td>
-              <td className="px-2 py-4 text-black">{row.balance.toLocaleString('en-GB')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="px-3 pt-3 pb-1">
-        <button
-          onClick={() => exportToCsv(rows, tool)}
-          className="text-[13px] font-ui font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
-        >
-          Export to CSV
-        </button>
-      </div>
-    </div>
+    <DataTable
+      columns={['Year', 'Interest', 'Loan repaid', 'Balance']}
+      rows={rows.map((r) => [r.year, r.interest.toLocaleString('en-GB'), r.principal.toLocaleString('en-GB'), r.balance.toLocaleString('en-GB')])}
+      footer={<SecondaryButton onClick={() => exportToCsv(rows, tool)}>Export to CSV</SecondaryButton>}
+    />
   )
 }
 
@@ -129,20 +98,20 @@ export default function MortgageCalculator({
   const fields = () => (
     <div className="space-y-3">
       <div>
-        <FieldLabel label={isLoan ? 'Price or amount to borrow' : 'Property price'} />
+        <FieldTitle label={isLoan ? 'Price or amount to borrow' : 'Property price'} />
         <CurrencyInput value={inputs.price} onChange={(v) => patch({ price: v })} symbol="£" step={isLoan ? 500 : 5000} />
       </div>
       <div>
-        <FieldLabel label={isLoan ? 'Deposit or part-exchange (optional)' : 'Deposit'} />
+        <FieldTitle label={isLoan ? 'Deposit or part-exchange (optional)' : 'Deposit'} />
         <CurrencyInput value={inputs.deposit} onChange={(v) => patch({ deposit: v })} symbol="£" step={isLoan ? 500 : 1000} />
-        {!isLoan && <p className="text-[11px] font-ui text-subdued mt-1.5">{depositPct.toFixed(0)}% of the property price</p>}
+        {!isLoan && <FieldHint>{depositPct.toFixed(0)}% of the property price</FieldHint>}
       </div>
       <div>
-        <FieldLabel label={isLoan ? 'Interest rate (APR)' : 'Interest rate'} help={isLoan ? undefined : 'The yearly interest rate your lender charges.'} />
+        <FieldTitle label={isLoan ? 'Interest rate (APR)' : 'Interest rate'} help={isLoan ? undefined : 'The yearly interest rate your lender charges.'} />
         <PercentInput value={inputs.rate} onChange={(v) => patch({ rate: v })} />
       </div>
       <div>
-        <FieldLabel label={isLoan ? 'Loan term' : 'Mortgage term'} />
+        <FieldTitle label={isLoan ? 'Loan term' : 'Mortgage term'} />
         {isLoan ? (
           <div className="grid grid-cols-2 gap-2">
             <DurationInput value={inputs.termYears} onChange={(v) => patch({ termYears: v })} unit="years" max={50} />
@@ -155,12 +124,12 @@ export default function MortgageCalculator({
       {!isLoan && (
         <>
           <div>
-            <FieldLabel label="Repayment type" />
-            <SegmentedControl options={TYPE_OPTIONS} value={inputs.type} onChange={(v) => patch({ type: v })} />
+            <FieldTitle label="Repayment type" />
+            <TabBar options={TYPE_OPTIONS} value={inputs.type} onChange={(v) => patch({ type: v })} />
           </div>
           {!interestOnly && (
             <div>
-              <FieldLabel label="Monthly overpayment (optional)" />
+              <FieldTitle label="Monthly overpayment (optional)" />
               <CurrencyInput value={inputs.overpayment} onChange={(v) => patch({ overpayment: v })} symbol="£" step={50} />
             </div>
           )}
@@ -169,13 +138,13 @@ export default function MortgageCalculator({
     </div>
   )
 
-  const monthly = <Stat label="Monthly payment" value={money(result.monthlyPayment, 2)} />
-  const totalInterest = <Stat label="Total interest" value={money(result.totalInterest)} />
+  const monthly = <ValueRow label="Monthly payment" value={money(result.monthlyPayment, 2)} />
+  const totalInterest = <ValueRow label="Total interest" value={money(result.totalInterest)} />
 
   const mobileStats = overpaying ? (
     <>
-      <Stat label="Interest saved" value={money(interestSaved)} />
-      <Stat label="Mortgage-free in" value={shortDuration(result.months)} />
+      <ValueRow label="Interest saved" value={money(interestSaved)} />
+      <ValueRow label="Mortgage-free in" value={shortDuration(result.months)} />
     </>
   ) : (
     <>
@@ -188,19 +157,19 @@ export default function MortgageCalculator({
     <>
       {monthly}
       {totalInterest}
-      <Stat label="Amount borrowed" value={money(result.loan)} />
-      <Stat label="Total repaid" value={money(result.totalRepaid)} />
-      <Stat label="Loan term" value={shortDuration(termMonths)} />
-      <Stat label="Interest as % of loan" value={`${result.loan > 0 ? ((result.totalInterest / result.loan) * 100).toFixed(1) : '0.0'}%`} />
+      <ValueRow label="Amount borrowed" value={money(result.loan)} />
+      <ValueRow label="Total repaid" value={money(result.totalRepaid)} />
+      <ValueRow label="Loan term" value={shortDuration(termMonths)} />
+      <ValueRow label="Interest as % of loan" value={`${result.loan > 0 ? ((result.totalInterest / result.loan) * 100).toFixed(1) : '0.0'}%`} />
     </>
   ) : (
     <>
       {monthly}
-      <Stat label="Loan to value" value={`${result.ltv.toFixed(0)}%`} />
+      <ValueRow label="Loan to value" value={`${result.ltv.toFixed(0)}%`} />
       {totalInterest}
-      <Stat label="Loan amount" value={money(result.loan)} />
-      {overpaying ? <Stat label="Interest saved" value={money(interestSaved)} /> : <Stat label="Total repaid" value={money(result.totalRepaid)} />}
-      <Stat label={overpaying ? 'Mortgage-free in' : 'Mortgage term'} value={shortDuration(result.months)} />
+      <ValueRow label="Loan amount" value={money(result.loan)} />
+      {overpaying ? <ValueRow label="Interest saved" value={money(interestSaved)} /> : <ValueRow label="Total repaid" value={money(result.totalRepaid)} />}
+      <ValueRow label={overpaying ? 'Mortgage-free in' : 'Mortgage term'} value={shortDuration(result.months)} />
     </>
   )
 

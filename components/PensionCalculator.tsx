@@ -2,11 +2,10 @@
 
 import { useMemo } from 'react'
 import dynamic from 'next/dynamic'
-import Stat from './Stat'
 import ToolScaffold from './ToolScaffold'
-import type { RelatedLink } from './PageExtras'
+import type { RelatedLink } from './ui'
 import { useToolState } from './useToolState'
-import { CurrencyInput, DurationInput, FieldLabel, InputTabs, PercentInput, Toggle } from './InputPanel'
+import { CurrencyInput, DataTable, DurationInput, FieldTitle, InputTabs, ListSwitch, PercentInput, SecondaryButton, ValueRow } from './ui'
 import { calculatePension, pensionCodec, type PensionInputs, type PensionMode } from '@/lib/pension'
 import { calculateDrawdown, type DrawdownYear } from '@/lib/drawdown'
 import type { YearRow } from '@/lib/calculate'
@@ -37,40 +36,11 @@ function downloadCsv(header: string[], lines: (string | number)[][], name: strin
 
 function AgeTable({ head, rows, onExport }: { head: string[]; rows: (string | number)[][]; onExport: () => void }) {
   return (
-    <div className="overflow-x-auto -mx-1 outline-none">
-      <table className="w-full text-[11px] font-ui border-collapse table-fixed">
-        <colgroup>
-          <col className="w-14 lg:w-20" />
-          <col />
-          <col />
-          <col />
-        </colgroup>
-        <thead>
-          <tr className="bg-elevated-2">
-            {head.map((h) => (
-              <th key={h} className="text-left font-bold text-black px-2 pt-2 pb-6 align-top">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i} className={i % 2 === 1 ? 'bg-elevated-2' : ''}>
-              {row.map((cell, j) => (
-                <td key={j} className="px-2 py-4 text-black">{typeof cell === 'number' ? cell.toLocaleString('en-GB') : cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="px-3 pt-3 pb-1">
-        <button
-          onClick={onExport}
-          className="text-[13px] font-ui font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
-        >
-          Export to CSV
-        </button>
-      </div>
-    </div>
+    <DataTable
+      columns={head}
+      rows={rows.map((row) => row.map((cell) => (typeof cell === 'number' ? cell.toLocaleString('en-GB') : cell)))}
+      footer={<SecondaryButton onClick={onExport}>Export to CSV</SecondaryButton>}
+    />
   )
 }
 
@@ -105,13 +75,10 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
 
   const inflationField = (
     <div>
-      <div className="flex items-center justify-between">
-        <span className="text-[12px] leading-[1.3] font-mono text-black">{income ? 'Income rises with inflation' : "Show in today's money"}</span>
-        <Toggle checked={inputs.adjustForInflation} onChange={(v) => patch({ adjustForInflation: v })} />
-      </div>
+      <ListSwitch label={income ? 'Income rises with inflation' : "Show in today's money"} checked={inputs.adjustForInflation} onChange={(v) => patch({ adjustForInflation: v })} />
       {inputs.adjustForInflation && (
         <div className="mt-3">
-          <FieldLabel label="Inflation rate" />
+          <FieldTitle label="Inflation rate" />
           <PercentInput value={inputs.inflationRate} onChange={(v) => patch({ inflationRate: v })} />
         </div>
       )}
@@ -126,44 +93,41 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
       {income ? (
         <>
           <div>
-            <FieldLabel label="Pension pot at retirement" />
+            <FieldTitle label="Pension pot at retirement" />
             <CurrencyInput value={inputs.incomePot} onChange={(v) => patch({ incomePot: v })} symbol="£" step={10000} />
             {/* Only offered where Saving mode is the starting point, so the projection means something */}
             {defaults.mode === 'saving' && Math.round(saving.pot) !== inputs.incomePot && (
               <button
                 type="button"
                 onClick={() => patch({ incomePot: Math.round(saving.pot) })}
-                className="text-[11px] font-ui text-black underline mt-1.5 hover:text-irn transition-colors"
+                className="text-marginal text-black underline mt-1.5 hover:text-irn transition-colors"
               >
                 Use my projected pot ({money(saving.pot)})
               </button>
             )}
           </div>
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-[12px] leading-[1.3] font-mono text-black">Take 25% tax-free first</span>
-              <p className="text-[11px] font-ui text-subdued">
-                {inputs.takeLumpSum ? `${money(drawdown.lumpSum)} as cash` : 'Draw income from the whole pot'}
-              </p>
-            </div>
-            <Toggle checked={inputs.takeLumpSum} onChange={(v) => patch({ takeLumpSum: v })} />
-          </div>
+          <ListSwitch
+            label="Take 25% tax-free first"
+            subtitle={inputs.takeLumpSum ? `${money(drawdown.lumpSum)} as cash` : 'Draw income from the whole pot'}
+            checked={inputs.takeLumpSum}
+            onChange={(v) => patch({ takeLumpSum: v })}
+          />
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <FieldLabel label="Income from age" />
+              <FieldTitle label="Income from age" />
               <DurationInput value={inputs.retirementAge} onChange={(v) => patch({ retirementAge: v })} unit="years" />
             </div>
             <div>
-              <FieldLabel label="Make it last until" />
+              <FieldTitle label="Make it last until" />
               <DurationInput value={inputs.untilAge} onChange={(v) => patch({ untilAge: v })} unit="years" max={120} />
             </div>
           </div>
           <div>
-            <FieldLabel label="Investment growth per year" />
+            <FieldTitle label="Investment growth per year" />
             <PercentInput value={inputs.growth} onChange={(v) => patch({ growth: v })} />
           </div>
           <div>
-            <FieldLabel label="Annual fees" />
+            <FieldTitle label="Annual fees" />
             <PercentInput value={inputs.fee} onChange={(v) => patch({ fee: v })} />
           </div>
           {inflationField}
@@ -171,42 +135,41 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
       ) : (
         <>
           <div>
-            <FieldLabel label="Current pension pot" />
+            <FieldTitle label="Current pension pot" />
             <CurrencyInput value={inputs.pot} onChange={(v) => patch({ pot: v })} symbol="£" step={1000} />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <FieldLabel label="Your age" />
+              <FieldTitle label="Your age" />
               <DurationInput value={inputs.age} onChange={(v) => patch({ age: v })} unit="years" />
             </div>
             <div>
-              <FieldLabel label="Retirement age" />
+              <FieldTitle label="Retirement age" />
               <DurationInput value={inputs.retirementAge} onChange={(v) => patch({ retirementAge: v })} unit="years" />
             </div>
           </div>
           <div>
-            <FieldLabel label="You pay in each month" />
+            <FieldTitle label="You pay in each month" />
             <CurrencyInput value={inputs.personal} onChange={(v) => patch({ personal: v })} symbol="£" step={25} />
-            <div className="flex items-center justify-between mt-3">
-              <div>
-                <span className="text-[12px] leading-[1.3] font-mono text-black">Add basic-rate tax relief</span>
-                <p className="text-[11px] font-ui text-subdued">
-                  {inputs.taxRelief ? `£${inputs.personal.toLocaleString('en-GB')} becomes £${Math.round(gross).toLocaleString('en-GB')}` : 'Off'}
-                </p>
-              </div>
-              <Toggle checked={inputs.taxRelief} onChange={(v) => patch({ taxRelief: v })} />
+            <div className="mt-3">
+              <ListSwitch
+                label="Add basic-rate tax relief"
+                subtitle={inputs.taxRelief ? `£${inputs.personal.toLocaleString('en-GB')} becomes £${Math.round(gross).toLocaleString('en-GB')}` : 'Off'}
+                checked={inputs.taxRelief}
+                onChange={(v) => patch({ taxRelief: v })}
+              />
             </div>
           </div>
           <div>
-            <FieldLabel label="Employer pays in each month" />
+            <FieldTitle label="Employer pays in each month" />
             <CurrencyInput value={inputs.employer} onChange={(v) => patch({ employer: v })} symbol="£" step={25} />
           </div>
           <div>
-            <FieldLabel label="Investment growth per year" />
+            <FieldTitle label="Investment growth per year" />
             <PercentInput value={inputs.growth} onChange={(v) => patch({ growth: v })} />
           </div>
           <div>
-            <FieldLabel label="Annual fees" />
+            <FieldTitle label="Annual fees" />
             <PercentInput value={inputs.fee} onChange={(v) => patch({ fee: v })} />
           </div>
           {inflationField}
@@ -225,18 +188,18 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
         inputs={fields}
         mobileStats={
           <>
-            <Stat label={incomeLabel} value={money(d.monthlyIncome)} />
-            <Stat label="Yearly income" value={money(Math.round(d.monthlyIncome) * 12)} />
+            <ValueRow label={incomeLabel} value={money(d.monthlyIncome)} />
+            <ValueRow label="Yearly income" value={money(Math.round(d.monthlyIncome) * 12)} />
           </>
         }
         desktopStats={
           <>
-            <Stat label={incomeLabel} value={money(d.monthlyIncome)} />
-            <Stat label="Yearly income" value={money(Math.round(d.monthlyIncome) * 12)} />
-            <Stat label="Tax-free cash" value={money(d.lumpSum)} />
-            <Stat label="Income at 4% a year" value={`${money(d.monthlyAt4)}/mo`} />
-            <Stat label="Income lasts" value={`${d.years} yrs`} />
-            <Stat label="Pot used for income" value={money(d.drawdownPot)} />
+            <ValueRow label={incomeLabel} value={money(d.monthlyIncome)} />
+            <ValueRow label="Yearly income" value={money(Math.round(d.monthlyIncome) * 12)} />
+            <ValueRow label="Tax-free cash" value={money(d.lumpSum)} />
+            <ValueRow label="Income at 4% a year" value={`${money(d.monthlyAt4)}/mo`} />
+            <ValueRow label="Income lasts" value={`${d.years} yrs`} />
+            <ValueRow label="Pot used for income" value={money(d.drawdownPot)} />
           </>
         }
         summary={
@@ -290,18 +253,18 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
       inputs={fields}
       mobileStats={
         <>
-          <Stat label={`${potLabel}${today}`} value={money(r.pot)} />
-          <Stat label={lumpLabel} value={money(r.taxFreeLumpSum)} />
+          <ValueRow label={`${potLabel}${today}`} value={money(r.pot)} />
+          <ValueRow label={lumpLabel} value={money(r.taxFreeLumpSum)} />
         </>
       }
       desktopStats={
         <>
-          <Stat label={`${potLabel}${today}`} value={money(r.pot)} />
-          <Stat label={lumpLabel} value={money(r.taxFreeLumpSum)} />
-          <Stat label="You pay in" value={money(r.youPayIn)} />
-          <Stat label="Employer pays in" value={money(r.employerPaysIn)} />
-          <Stat label="Tax relief added" value={money(r.taxRelief)} />
-          <Stat label="Income at 4% a year" value={`${money(r.monthlyIncomeAt4)}/mo`} />
+          <ValueRow label={`${potLabel}${today}`} value={money(r.pot)} />
+          <ValueRow label={lumpLabel} value={money(r.taxFreeLumpSum)} />
+          <ValueRow label="You pay in" value={money(r.youPayIn)} />
+          <ValueRow label="Employer pays in" value={money(r.employerPaysIn)} />
+          <ValueRow label="Tax relief added" value={money(r.taxRelief)} />
+          <ValueRow label="Income at 4% a year" value={`${money(r.monthlyIncomeAt4)}/mo`} />
         </>
       }
       summary={

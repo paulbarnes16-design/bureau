@@ -1,4 +1,30 @@
 import type { Config } from 'tailwindcss'
+import plugin from 'tailwindcss/plugin'
+
+/**
+ * Text styles, named and defined exactly as in the Figma file ("bureau", Components page).
+ * Components use these classes (e.g. `text-body-small`) rather than raw sizes, so a change
+ * to a style in Figma is a one-line change here.
+ */
+const TEXT_STYLES: Record<string, Record<string, string>> = {
+  // Monument Wide Bold
+  '.text-subtitle':       { fontFamily: 'var(--font-wide)', fontWeight: '700', fontSize: '24px', lineHeight: '1' },
+  '.text-subtitle-sm':    { fontFamily: 'var(--font-wide)', fontWeight: '700', fontSize: '18px', lineHeight: '1.2' },
+  '.text-card-title':     { fontFamily: 'var(--font-wide)', fontWeight: '700', fontSize: '15px', lineHeight: '1' },
+  '.text-logo':           { fontFamily: 'var(--font-wide)', fontWeight: '700', fontSize: '12px', lineHeight: '1' },
+  // Monument Narrow Bold
+  '.text-number':         { fontFamily: 'var(--font-narrow)', fontWeight: '700', fontSize: '41px', lineHeight: '1' },
+  // Monument Normal
+  '.text-body':           { fontFamily: 'var(--font-ui)', fontWeight: '400', fontSize: '15px', lineHeight: '1.5' },
+  '.text-body-bold':      { fontFamily: 'var(--font-ui)', fontWeight: '700', fontSize: '15px', lineHeight: '1.5' },
+  '.text-body-small':     { fontFamily: 'var(--font-ui)', fontWeight: '400', fontSize: '13px', lineHeight: '1.3' },
+  '.text-body-small-bold':{ fontFamily: 'var(--font-ui)', fontWeight: '700', fontSize: '13px', lineHeight: '1.2' },
+  // Fraktion Mono
+  '.text-marginal':       { fontFamily: 'var(--font-fraktion)', fontWeight: '400', fontSize: '11px', lineHeight: 'normal' },
+  '.text-marginal-bold':  { fontFamily: 'var(--font-fraktion)', fontWeight: '700', fontSize: '11px', lineHeight: 'normal' },
+  '.text-super-marginal': { fontFamily: 'var(--font-fraktion)', fontWeight: '700', fontSize: '9px', lineHeight: 'normal', textTransform: 'uppercase' },
+  '.text-nav':            { fontFamily: 'var(--font-fraktion)', fontWeight: '400', fontSize: '13px', lineHeight: '16px' },
+}
 
 const config: Config = {
   content: [
@@ -8,35 +34,29 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Bureau design tokens, from the Figma file (bureau, Desktop page)
+        // Colour tokens from the Figma file
         background:   '#F7F6F5',
         elevated:     '#FFFFFF',
         'elevated-2': '#F5F5F5',
         subdued:      '#949494',
-        irn:          '#FF5E6C',
-        blue:         '#3E5AD5',
-        'sky-blue':   'rgba(255, 94, 108, 0.3)',
+        irn:          '#FF5E6C', // Magenta
+        'irn-30':     'rgba(255, 94, 108, 0.3)', // chart: deposits / principal (not a Figma token yet)
       },
       boxShadow: {
-        // 'Lighting' effect plus the 6% hairline border cards have in Figma
-        card: '0 0 0 1px rgba(0,0,0,0.06), 6px 5px 30px rgba(0,0,0,0.04)', // Lighting token + 1px 6% border
+        // 'Lighting' effect plus the cards' 1px 6% border
+        card: '0 0 0 1px rgba(0,0,0,0.06), 6px 5px 30px rgba(0,0,0,0.04)',
       },
       fontFamily: {
-        // Fonts as used in the Figma file:
-        // Monument Wide Bold: page title (24), card titles (15), logo
+        // Only PP Monument and PP Fraktion. Prefer the named text styles above.
         wide:      ['var(--font-wide)', 'sans-serif'],
-        // Monument Narrow Bold: big result numbers (41)
         condensed: ['var(--font-narrow)', 'sans-serif'],
-        // DM Sans: input values, FAQs, Privacy Policy, chart y-axis
-        sans:      ['var(--font-dm)', 'sans-serif'],
-        // Monument Normal: results sentence (Body 15/1.5), buttons, hints, tables, popovers
+        sans:      ['var(--font-ui)', 'sans-serif'],
         ui:        ['var(--font-ui)', 'sans-serif'],
-        // Fraktion Mono: Body Small (12/1.3) labels and tabs, nav, footer, tags
         mono:      ['var(--font-fraktion)', 'ui-monospace', 'monospace'],
       },
     },
   },
-  plugins: [],
+  plugins: [plugin(({ addComponents }) => addComponents(TEXT_STYLES))],
 }
 
 export default config

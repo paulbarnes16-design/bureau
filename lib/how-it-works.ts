@@ -1,4 +1,4 @@
-import type { RelatedLink } from '@/components/PageExtras'
+import type { RelatedLink } from '@/components/ui'
 import type { FaqItem } from './schemas'
 
 /** When the UK rules quoted on the site were last checked. Update whenever they're re-checked. */
