@@ -29,7 +29,7 @@ export default function ResultsSummary({
       <SectionTitle title={title} as={titleAs} tag={tag} />
       <div className="lg:hidden flex flex-col gap-4">{mobileValues}</div>
       <div className="hidden lg:grid grid-cols-2 gap-x-16 gap-y-4">{desktopValues}</div>
-      <p className="text-body-small text-black lg:py-2 [&_strong]:font-bold [&_strong]:leading-[1.3]">{summary}</p>
+      <p className="text-body-small text-black lg:py-2 [&_strong]:font-bold">{summary}</p>
       <PrimaryButton onClick={onCalculate} className="lg:hidden">Calculate</PrimaryButton>
     </Card>
   )

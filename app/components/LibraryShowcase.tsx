@@ -28,7 +28,7 @@ const TYPE = [
   { name: 'Subtitle (page title)', cls: 'text-subtitle', note: 'Monument Wide Bold 24 (18/1.2 on mobile)' },
   { name: 'Card Title', cls: 'text-card-title', note: 'Monument Wide Bold 15' },
   { name: 'Number', cls: 'text-number', note: 'Monument Narrow Bold 41' },
-  { name: 'Body Small', cls: 'text-body-small', note: 'Monument Normal 13/1.3' },
+  { name: 'Body Small', cls: 'text-body-small', note: 'Monument Normal 13/1.4' },
   { name: 'Body Small Bold', cls: 'text-body-small-bold', note: 'Monument Normal Bold 13/1.2' },
   { name: 'Marginal Reg', cls: 'text-marginal', note: 'Fraktion Mono 11' },
   { name: 'Marginal Bold', cls: 'text-marginal-bold', note: 'Fraktion Mono Bold 11' },
