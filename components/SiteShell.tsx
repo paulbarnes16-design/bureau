@@ -49,16 +49,17 @@ export default function SiteShell({
         <div className="space-y-4 lg:space-y-10">
 
           {/* Mobile: only the nav stays pinned, with a solid background. Desktop: scrolls away. */}
-          <header className="sticky top-0 z-30 -mx-4 px-4 bg-background lg:static lg:mx-0 lg:px-0 lg:-mb-4">
+          <header className="sticky top-0 z-30 -mx-4 px-4 bg-background lg:static lg:mx-0 lg:px-0 -mb-2 lg:-mb-4">
             <Navigation currentHref={navHref} showTools={showTools} />
           </header>
 
           {/*
             Preset pages (e.g. ISA) look exactly like their parent calculator: the visible title is the
             parent's, and the page's own title is kept only as the heading search engines read.
-            Title: 18px on mobile, 24px on desktop (24px below the nav, 40px above the cards).
+            Spacing from Figma. Mobile: nav, 8px, title, 24px, cards. Desktop: nav, 24px, title, 40px, cards.
+            (The list's 16px / 40px gaps, less the header's negative margin, plus the title's bottom padding.)
           */}
-          <div>
+          <div className="pb-2 lg:pb-0">
             {showTools ? (
               <>
                 {!(headingInPage && !isMainPage) && <h1 className="sr-only">{title}</h1>}
