@@ -65,7 +65,7 @@ function YearTable({ rows }: { rows: IsaYear[] }) {
       <div className="px-3 pt-3 pb-1">
         <button
           onClick={() => exportToCsv(rows)}
-          className="text-[13px] font-sans font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
+          className="text-[13px] font-ui font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
         >
           Export to CSV
         </button>
@@ -123,7 +123,7 @@ export default function IsaCalculator({ defaults, faqs, startIso, heading, howIt
           <div>
             <FieldLabel label="Pay into stocks & shares ISA each month" />
             <CurrencyInput value={inputs.sharesMonthly} onChange={(v) => patch({ sharesMonthly: v })} symbol="£" step={50} />
-            <p className={`text-[11px] font-sans mt-1.5 ${yearlyIn > ISA_ALLOWANCE ? 'text-irn' : 'text-subdued'}`}>
+            <p className={`text-[11px] font-ui mt-1.5 ${yearlyIn > ISA_ALLOWANCE ? 'text-irn' : 'text-subdued'}`}>
               {money(yearlyIn)} a year of your {money(ISA_ALLOWANCE)} allowance
             </p>
           </div>
@@ -147,7 +147,7 @@ export default function IsaCalculator({ defaults, faqs, startIso, heading, howIt
           <div>
             <FieldLabel label="Income tax band" />
             <SegmentedControl options={BAND_OPTIONS} value={inputs.taxBand} onChange={(v) => patch({ taxBand: v })} />
-            <p className="text-[11px] font-sans text-subdued mt-1.5">
+            <p className="text-[11px] font-ui text-subdued mt-1.5">
               Used to estimate the tax an ISA saves on cash interest. Savings tax rises to 24%, 44% or 49% from April 2027
             </p>
           </div>
@@ -157,7 +157,7 @@ export default function IsaCalculator({ defaults, faqs, startIso, heading, howIt
           </div>
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[12px] leading-[1.3] font-ui text-black">Show in today&apos;s money</span>
+              <span className="text-[12px] leading-[1.3] font-mono text-black">Show in today&apos;s money</span>
               <Toggle checked={inputs.adjustForInflation} onChange={(v) => patch({ adjustForInflation: v })} />
             </div>
             {inputs.adjustForInflation && (

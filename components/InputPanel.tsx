@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 const ph = () => (window as { posthog?: { capture: (e: string, p?: object) => void } }).posthog
+import { FIELD_HELP } from '@/lib/field-help'
 import { CURRENCIES, type CalcInputs, type Currency, type Freq, FREQ_LABELS } from '@/lib/calculate'
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
@@ -17,25 +18,78 @@ function InfoIcon() {
   )
 }
 
-function ChevronDown() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
-      <path d="M3 6l5 5 5-5" />
-    </svg>
-  )
-}
-
 // ── Primitives ─────────────────────────────────────────────────────────────────
 
-export function FieldLabel({ label }: { label: string }) {
+/** Field label (Fraktion Mono 12) with a "?" that opens a short explanation (Figma Popover). */
+export function FieldLabel({ label, help }: { label: string; help?: string }) {
+  const text = help ?? FIELD_HELP[label]
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const id = useId()
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('mousedown', onDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('mousedown', onDown)
+    }
+  }, [open])
+
   return (
-    <div className="flex items-center gap-1 py-0.5 mb-1">
-      <span className="text-[12px] leading-[1.3] font-ui text-black">{label}</span>
+    <div
+      ref={ref}
+      className="relative flex items-center gap-1 py-0.5 mb-1"
+      onMouseLeave={() => setOpen(false)}
+    >
+      <span className="text-[12px] leading-[1.3] font-mono text-black">{label}</span>
+      {text && (
+        <button
+          type="button"
+          onMouseEnter={() => { if (!open) { setOpen(true); ph()?.capture('field_help_opened', { field: label }) } }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onClick={() => { setOpen((o) => !o); if (!open) ph()?.capture('field_help_opened', { field: label }) }}
+          className="size-3 rounded-full border border-black flex items-center justify-center font-sans font-bold text-[8px] leading-none text-black hover:bg-black hover:text-white transition-colors"
+          aria-label={`What is ${label.toLowerCase()}?`}
+          aria-expanded={open}
+          aria-controls={id}
+        >
+          ?
+        </button>
+      )}
+      <AnimatePresence>
+        {open && text && (
+          <motion.div
+            id={id}
+            role="dialog"
+            aria-label={label}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15 }}
+            className="absolute left-0 top-full z-20 w-[260px] max-w-[calc(100vw-32px)] bg-elevated rounded-xl shadow-card p-3 space-y-1"
+          >
+            <div className="flex items-center gap-4">
+              <p className="flex-1 font-ui font-bold text-[12px] leading-[1.3] text-black">{label}</p>
+              <button type="button" onClick={() => setOpen(false)} className="text-black" aria-label="Close">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                  <path d="M3 3l10 10M13 3L3 13" />
+                </svg>
+              </button>
+            </div>
+            <p className="font-ui text-[12px] leading-[1.4] text-subdued">{text}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
 
-const inputCls = 'w-full bg-elevated-2 ring-1 ring-inset ring-black/[0.06] rounded-lg h-12 text-[15px] font-sans text-black outline-none focus:ring-black/[0.30] transition-colors'
+const inputCls = 'w-full bg-elevated-2 ring-1 ring-inset ring-black/[0.16] rounded-lg h-12 text-[15px] font-sans text-black outline-none focus:ring-black/[0.30] transition-colors'
 
 export function CurrencyInput({
   value,
@@ -194,13 +248,13 @@ export function SegmentedControl<T extends string>({
 }) {
   const id = useId()
   return (
-    <div className="flex rounded-full ring-1 ring-inset ring-black/[0.16] p-1 gap-2">
+    <div className="flex bg-elevated rounded-full ring-1 ring-inset ring-black/[0.16] p-1 gap-2">
       {options.map((opt) => (
         <button
           key={opt.value}
           type="button"
           onClick={() => onChange(opt.value)}
-          className={`relative flex-1 h-[32px] text-[12px] font-ui rounded-full outline-none ${
+          className={`relative flex-1 h-[32px] text-[12px] font-mono rounded-full outline-none ${
             value === opt.value ? 'text-background' : 'text-black hover:bg-black/5'
           }`}
         >
@@ -245,7 +299,7 @@ export function InputTabs<T extends string>({
             role="tab"
             aria-selected={value === o.value}
             onClick={() => onChange(o.value)}
-            className={`flex-1 pb-3 text-[12px] font-ui text-center outline-none transition-colors ${
+            className={`flex-1 pb-3 text-[12px] font-mono text-center outline-none transition-colors ${
               value === o.value ? 'text-black font-bold' : 'text-black/40'
             }`}
           >
@@ -315,8 +369,8 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
     <motion.div onPanEnd={handlePanEnd} className={bare ? '' : 'bg-elevated rounded-2xl shadow-card overflow-hidden'}>
       {/* Header — hidden in bare mode (sheet renders its own fixed header) */}
       {!bare && (
-        <div className={`px-4 pt-8 ${showActions ? 'flex items-center justify-between' : ''}`}>
-          <h2 className="font-wide text-[18px] leading-none text-black">Input values</h2>
+        <div className={`px-6 pt-6 ${showActions ? 'flex items-center justify-between' : ''}`}>
+          <h2 className="font-wide text-[15px] leading-none text-black">Input values</h2>
           {showActions && onClose && (
             <button onClick={onClose} className="text-black/40 hover:text-black" aria-label="Close">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
@@ -328,7 +382,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
       )}
 
       {/* Basic / Advanced tabs */}
-      <div className={`${bare ? 'mt-0' : 'px-4 mt-4'}`}>
+      <div className={`${bare ? 'mt-0' : 'px-6 mt-4'}`}>
           <InputTabs
             options={[{ value: 'basic', label: 'Basic' }, { value: 'advanced', label: 'Advanced' }]}
             value={inputTab}
@@ -336,7 +390,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
           />
       </div>
 
-      <div className={`${bare ? '' : 'px-4 pb-4'} space-y-3 mt-5`}>
+      <div className={`${bare ? '' : 'px-6 pb-6'} space-y-3 mt-4`}>
         {inputTab === 'basic' ? (
           <>
             {/* Initial Investment */}
@@ -411,11 +465,14 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
               <button
                 type="button"
                 onClick={() => setCurrencyOpen((o) => !o)}
-                className="w-full flex items-center justify-between py-1"
+                className="w-full flex items-center justify-between gap-[11px] py-[7px]"
+                aria-expanded={currencyOpen}
               >
-                <span className="text-[12px] leading-[1.3] font-ui text-black">Change currency</span>
-                <motion.span animate={{ rotate: currencyOpen ? 180 : 0 }} transition={{ duration: 0.18 }}>
-                  <ChevronDown />
+                <span className="text-[12px] leading-[1.3] font-mono text-black">Change currency</span>
+                <motion.span animate={{ rotate: currencyOpen ? 90 : 0 }} transition={{ duration: 0.18 }} className="text-black">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                    <path d="M8.8 3l9.2 9.2-9.2 9.2" />
+                  </svg>
                 </motion.span>
               </button>
               <AnimatePresence initial={false}>
@@ -427,7 +484,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
                     transition={{ duration: 0.2, ease: 'easeInOut' }}
                     className="overflow-hidden px-4 -mx-4 pb-4 -mb-4"
                   >
-                    <div className="pt-3 space-y-1">
+                    <div className="pt-3 space-y-3">
                       {(CURRENCIES as Currency[]).map((c) => {
                         const isSelected = c.code === values.currency.code
                         return (
@@ -435,14 +492,24 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
                             key={c.code}
                             type="button"
                             onClick={() => { onChange({ currency: c }); ph()?.capture('currency_changed', { currency: c.code }) }}
-                            className="w-full flex items-center gap-3 py-1"
+                            className="w-full flex items-center gap-4"
+                            aria-pressed={isSelected}
                           >
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 font-sans font-black text-sm ${
-                              isSelected ? 'bg-black text-white shadow-card' : 'bg-elevated text-black shadow-card'
+                            <span className={`size-14 rounded-lg border-2 flex items-center justify-center flex-shrink-0 font-sans font-bold text-[20px] leading-[1.2] shadow-[6px_5px_30px_rgba(0,0,0,0.04)] ${
+                              isSelected ? 'bg-black border-[#5e5e5e] text-white' : 'bg-elevated border-white text-black'
                             }`}>
                               {c.symbol}
-                            </div>
-                            <span className="flex-1 text-left font-ui text-[12px] text-black">{c.name}</span>
+                            </span>
+                            <span className="flex-1 text-left font-ui text-[15px] leading-[1.5] text-black">{c.name}</span>
+                            {isSelected && (
+                              <span className="size-6 flex items-center justify-center flex-shrink-0" aria-hidden>
+                                <span className="size-[18px] rounded-[3px] bg-black flex items-center justify-center">
+                                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="white" strokeWidth="2.5" strokeLinejoin="round">
+                                    <path d="M2 7l3.5 3.5L12 3" />
+                                  </svg>
+                                </span>
+                              </span>
+                            )}
                           </button>
                         )
                       })}
@@ -457,7 +524,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
             {/* Inflation toggle */}
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-[12px] leading-[1.3] font-ui text-black">Adjust for inflation</span>
+                <span className="text-[12px] leading-[1.3] font-mono text-black">Adjust for inflation</span>
                 <Toggle
                   checked={values.adjustForInflation}
                   onChange={(v) => { onChange({ adjustForInflation: v }); ph()?.capture('inflation_toggled', { enabled: v }) }}
@@ -523,7 +590,7 @@ export default function InputPanel({ values, onChange, onClose, showActions, bar
 
             {/* Deposits at start of period */}
             <div className="flex items-center justify-between">
-              <span className="text-[12px] leading-[1.3] font-ui text-black">Deposits at start of period</span>
+              <span className="text-[12px] leading-[1.3] font-mono text-black">Deposits at start of period</span>
               <Toggle
                 checked={values.depositsAtStart}
                 onChange={(v) => onChange({ depositsAtStart: v })}

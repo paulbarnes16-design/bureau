@@ -221,23 +221,23 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
 
   return (
     <>
-      <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-[minmax(320px,427px)_1fr] lg:gap-[42px] lg:items-start">
+      <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-x-[42px] lg:items-start">
 
         {/* ── Left: Input panel (desktop) ── */}
-        <div className="hidden lg:block">
+        <div className="hidden lg:block lg:col-span-4">
           <InputPanel values={inputs} onChange={patch} />
         </div>
 
         {/* ── Right: Results + Analysis + FAQs ── */}
-        <div className="space-y-6 lg:space-y-10 min-w-0">
+        <div className="space-y-6 lg:space-y-10 min-w-0 lg:col-span-8">
 
           {/* Results */}
-          <Card className="p-4 lg:px-6 lg:py-4">
+          <Card className="p-4 lg:p-6">
             <div className="flex items-center justify-between mb-8 lg:mb-4">
               {heading ? (
-                <h1 className="font-wide text-[18px] leading-none text-black">{hasInput ? 'Results' : heading}</h1>
+                <h1 className="font-wide text-[15px] leading-none text-black">{hasInput ? 'Results' : heading}</h1>
               ) : (
-                <h2 className="font-wide text-[18px] leading-none text-black">{hasInput ? 'Results' : 'Example'}</h2>
+                <h2 className="font-wide text-[15px] leading-none text-black">{hasInput ? 'Results' : 'Example'}</h2>
               )}
               {inputs.adjustForInflation && (
                 <span className="px-1.5 py-0.5 bg-black text-white text-[9px] font-mono font-bold uppercase rounded-[5px] leading-none">
@@ -266,17 +266,17 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                       initial="enter" animate="center" exit="exit"
                       transition={{ duration: 0.18 }}
                     >
-                      <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">{inputs.adjustForInflation ? 'Real future value' : 'Future value'}</p>
+                      <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">{inputs.adjustForInflation ? 'Real future value' : 'Future value'}</p>
                       <div className="flex items-center justify-between gap-3 mb-4">
-                        <span className="font-condensed text-[40px] text-black leading-none"><AnimatedValue value={result.futureValue} symbol={sym} /></span>
+                        <span className="font-condensed text-[41px] text-black leading-none"><AnimatedValue value={result.futureValue} symbol={sym} /></span>
                         <CopyButton value={fmtResult(result.futureValue)} />
                       </div>
-                      <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">{inputs.adjustForInflation ? 'Real interest earned' : 'Interest earned'}</p>
+                      <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">{inputs.adjustForInflation ? 'Real interest earned' : 'Interest earned'}</p>
                       <div className="flex items-center justify-between gap-3 mb-4">
-                        <span className="font-condensed text-[40px] text-black leading-none"><AnimatedValue value={result.interestEarned} symbol={sym} /></span>
+                        <span className="font-condensed text-[41px] text-black leading-none"><AnimatedValue value={result.interestEarned} symbol={sym} /></span>
                         <CopyButton value={fmtResult(result.interestEarned)} />
                       </div>
-                      <p className="text-[15px] font-sans text-black leading-[1.5]">
+                      <p className="text-[15px] lg:text-[20px] font-plex text-black leading-[1.5]">
                         {summaryParts.map((part, i) =>
                           i % 2 === 1 ? <strong key={i}>{part}</strong> : <span key={i}>{part}</span>
                         )}
@@ -290,17 +290,17 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                       initial="enter" animate="center" exit="exit"
                       transition={{ duration: 0.18 }}
                     >
-                      <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">{inputs.adjustForInflation ? 'Real all time rate of return' : 'All time rate of return'}</p>
+                      <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">{inputs.adjustForInflation ? 'Real all time rate of return' : 'All time rate of return'}</p>
                       <div className="flex items-center justify-between gap-3 mb-4">
-                        <span className="font-condensed text-[40px] text-black leading-none">{allTimeReturn.toFixed(2)}%</span>
+                        <span className="font-condensed text-[41px] text-black leading-none">{allTimeReturn.toFixed(2)}%</span>
                         <CopyButton value={`${allTimeReturn.toFixed(2)}%`} />
                       </div>
-                      <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">{inputs.adjustForInflation ? 'Real compounded rate of return' : 'Compounded rate of return'}</p>
+                      <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">{inputs.adjustForInflation ? 'Real compounded rate of return' : 'Compounded rate of return'}</p>
                       <div className="flex items-center justify-between gap-3 mb-4">
-                        <span className="font-condensed text-[40px] text-black leading-none">{compoundedRate.toFixed(2)}%</span>
+                        <span className="font-condensed text-[41px] text-black leading-none">{compoundedRate.toFixed(2)}%</span>
                         <CopyButton value={`${compoundedRate.toFixed(2)}%`} />
                       </div>
-                      <p className="text-[15px] font-sans text-black leading-[1.5]">
+                      <p className="text-[15px] lg:text-[20px] font-plex text-black leading-[1.5]">
                         Over <strong>{inputs.durationYears} year{inputs.durationYears !== 1 ? 's' : ''}</strong> your total return was <strong>{allTimeReturn.toFixed(1)}%</strong>, compounding at <strong>{compoundedRate.toFixed(2)}%</strong> per year{inputs.adjustForInflation ? <>, after <strong>{inputs.inflationRate}%</strong> inflation</> : ''}.
                       </p>
                     </motion.div>
@@ -312,21 +312,21 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                       initial="enter" animate="center" exit="exit"
                       transition={{ duration: 0.18 }}
                     >
-                      <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">Time to double</p>
+                      <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">Time to double</p>
                       <div className="flex items-center justify-between gap-3 mb-4">
-                        <span className="font-condensed text-[40px] text-black leading-none">
+                        <span className="font-condensed text-[41px] text-black leading-none">
                           {isFinite(timeToDouble) ? `${timeToDouble.toFixed(1)} yrs` : '—'}
                         </span>
                         {isFinite(timeToDouble) && <CopyButton value={`${timeToDouble.toFixed(1)} yrs`} />}
                       </div>
-                      <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">Total contributions</p>
+                      <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">Total contributions</p>
                       <div className="flex items-center justify-between gap-3 mb-4">
-                        <span className="font-condensed text-[40px] text-black leading-none">
+                        <span className="font-condensed text-[41px] text-black leading-none">
                           {sym}{Math.round(result.totalDeposits).toLocaleString('en-GB')}
                         </span>
                         <CopyButton value={`${sym}${Math.round(result.totalDeposits).toLocaleString('en-GB')}`} />
                       </div>
-                      <p className="text-[15px] font-sans text-black leading-[1.5]">
+                      <p className="text-[15px] lg:text-[20px] font-plex text-black leading-[1.5]">
                         With a {inputs.adjustForInflation ? 'real' : ''} return of <strong>{compoundedRate.toFixed(2)}%</strong> your money doubles every <strong>{isFinite(timeToDouble) ? `${timeToDouble.toFixed(1)} years` : '—'}</strong>. You put in <strong>{sym}{Math.round(result.totalDeposits).toLocaleString('en-GB')}</strong> of your own money.
                       </p>
                     </motion.div>
@@ -351,44 +351,44 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
 
             {/* Desktop: static layout */}
             <div className="hidden lg:block">
-              <div className="grid grid-cols-2 gap-x-8 gap-y-5 mb-5">
+              <div className="grid grid-cols-2 gap-x-16 gap-y-4 mb-4">
                 {/* Left column */}
                 <div>
-                  <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">{inputs.adjustForInflation ? 'Real future value' : 'Future value'}</p>
+                  <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">{inputs.adjustForInflation ? 'Real future value' : 'Future value'}</p>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-condensed text-[40px] text-black leading-none"><AnimatedValue value={result.futureValue} symbol={sym} /></span>
+                    <span className="font-condensed text-[41px] text-black leading-none"><AnimatedValue value={result.futureValue} symbol={sym} /></span>
                     <CopyButton value={fmtResult(result.futureValue)} />
                   </div>
                 </div>
                 {/* Right column */}
                 <div>
-                  <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">{inputs.adjustForInflation ? 'Real all time rate of return' : 'All time rate of return'}</p>
+                  <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">{inputs.adjustForInflation ? 'Real all time rate of return' : 'All time rate of return'}</p>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-condensed text-[40px] text-black leading-none">{allTimeReturn.toFixed(2)}%</span>
+                    <span className="font-condensed text-[41px] text-black leading-none">{allTimeReturn.toFixed(2)}%</span>
                     <CopyButton value={`${allTimeReturn.toFixed(2)}%`} />
                   </div>
                 </div>
                 {/* Left column */}
                 <div>
-                  <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">{inputs.adjustForInflation ? 'Real interest earned' : 'Interest earned'}</p>
+                  <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">{inputs.adjustForInflation ? 'Real interest earned' : 'Interest earned'}</p>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-condensed text-[40px] text-black leading-none"><AnimatedValue value={result.interestEarned} symbol={sym} /></span>
+                    <span className="font-condensed text-[41px] text-black leading-none"><AnimatedValue value={result.interestEarned} symbol={sym} /></span>
                     <CopyButton value={fmtResult(result.interestEarned)} />
                   </div>
                 </div>
                 {/* Right column */}
                 <div>
-                  <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">{inputs.adjustForInflation ? 'Real compounded rate of return' : 'Compounded rate of return'}</p>
+                  <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">{inputs.adjustForInflation ? 'Real compounded rate of return' : 'Compounded rate of return'}</p>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-condensed text-[40px] text-black leading-none">{compoundedRate.toFixed(2)}%</span>
+                    <span className="font-condensed text-[41px] text-black leading-none">{compoundedRate.toFixed(2)}%</span>
                     <CopyButton value={`${compoundedRate.toFixed(2)}%`} />
                   </div>
                 </div>
                 {/* Left column */}
                 <div>
-                  <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">Total contributions</p>
+                  <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">Total contributions</p>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-condensed text-[40px] text-black leading-none">
+                    <span className="font-condensed text-[41px] text-black leading-none">
                       {sym}{Math.round(result.totalDeposits).toLocaleString('en-GB')}
                     </span>
                     <CopyButton value={`${sym}${Math.round(result.totalDeposits).toLocaleString('en-GB')}`} />
@@ -396,16 +396,16 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                 </div>
                 {/* Right column */}
                 <div>
-                  <p className="text-[12px] leading-[1.3] font-ui text-subdued mb-2">Time to double</p>
+                  <p className="text-[12px] leading-[1.3] font-mono text-black mb-2">Time to double</p>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-condensed text-[40px] text-black leading-none">
+                    <span className="font-condensed text-[41px] text-black leading-none">
                       {isFinite(timeToDouble) ? `${timeToDouble.toFixed(1)} yrs` : '—'}
                     </span>
                     {isFinite(timeToDouble) && <CopyButton value={`${timeToDouble.toFixed(1)} yrs`} />}
                   </div>
                 </div>
               </div>
-              <p className="text-[15px] font-sans text-black leading-[1.5]">
+              <p className="text-[15px] lg:text-[20px] font-plex text-black leading-[1.5]">
                 {summaryParts.map((part, i) =>
                   i % 2 === 1 ? <strong key={i}>{part}</strong> : <span key={i}>{part}</span>
                 )}
@@ -436,13 +436,13 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
 
           {/* Mobile: tabbed */}
           <Card className="p-4 lg:hidden">
-            <h2 className="font-wide text-[18px] leading-none text-black mb-8">Analysis</h2>
-            <div className="flex rounded-full ring-1 ring-inset ring-black/[0.16] p-1 gap-2 mb-8">
+            <h2 className="font-wide text-[15px] leading-none text-black mb-8">Analysis</h2>
+            <div className="flex bg-elevated rounded-full ring-1 ring-inset ring-black/[0.16] p-1 gap-2 mb-8">
               {(['graph', 'table'] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => switchTab(t)}
-                  className={`relative flex-1 h-[32px] text-[12px] font-ui rounded-full capitalize outline-none ${
+                  className={`relative flex-1 h-[32px] text-[12px] font-mono rounded-full capitalize outline-none ${
                     tab === t ? 'text-background' : 'text-black hover:bg-black/5'
                   }`}
                 >
@@ -510,7 +510,7 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                         </tbody>
                       </table>
                       <div className="px-3 pt-3 pb-1">
-                        <button onClick={() => exportToCsv(result.rows, inputs)} className="text-[13px] font-sans font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity">Export to CSV</button>
+                        <button onClick={() => exportToCsv(result.rows, inputs)} className="text-[13px] font-ui font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity">Export to CSV</button>
                       </div>
                     </div>
                   </motion.div>
@@ -520,14 +520,14 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
           </Card>
 
           {/* Desktop: graph card */}
-          <Card className="hidden lg:block px-6 py-[23px]">
-            <h2 className="font-wide text-[18px] leading-none text-black mb-4">Graph</h2>
+          <Card className="hidden lg:block p-6">
+            <h2 className="font-wide text-[15px] leading-none text-black mb-4">Graph</h2>
             <LineChart rows={result.rows} initialValue={inputs.initialInvestment} inflation={inputs.adjustForInflation} />
           </Card>
 
           {/* Desktop: table card */}
-          <Card className="hidden lg:block px-6 py-[23px]">
-            <h2 className="font-wide text-[18px] leading-none text-black mb-3">Table</h2>
+          <Card className="hidden lg:block p-6">
+            <h2 className="font-wide text-[15px] leading-none text-black mb-4">Table</h2>
             <div className="overflow-x-auto -mx-1 outline-none">
               <table className="w-full text-[11px] font-ui border-collapse table-fixed">
                 <colgroup>
@@ -555,14 +555,14 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                 </tbody>
               </table>
               <div className="px-3 pt-3 pb-1">
-                <button onClick={() => exportToCsv(result.rows, inputs)} className="text-[13px] font-sans font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity">Export to CSV</button>
+                <button onClick={() => exportToCsv(result.rows, inputs)} className="text-[13px] font-ui font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity">Export to CSV</button>
               </div>
             </div>
           </Card>
 
           {/* FAQs */}
-          <Card className="p-4 lg:px-6 lg:py-4">
-            <h2 className="font-wide text-[18px] leading-none text-black mb-5 lg:mb-3">FAQs</h2>
+          <Card className="p-4 lg:p-6">
+            <h2 className="font-wide text-[15px] leading-none text-black mb-4 lg:mb-2">FAQs</h2>
             <FAQ faqs={faqs} />
             <RelatedQuestions links={related} />
           </Card>
@@ -592,7 +592,7 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
               className="fixed inset-4 z-40 bg-elevated rounded-2xl shadow-card flex flex-col"
             >
               <div className="flex items-center justify-between px-4 py-4 flex-shrink-0">
-                <h2 className="font-wide text-[18px] leading-none text-black">Input values</h2>
+                <h2 className="font-wide text-[15px] leading-none text-black">Input values</h2>
                 <button onClick={() => setSheetOpen(false)} className="text-black" aria-label="Close">
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
                     <path d="M2 2l14 14M16 2L2 16" />
@@ -612,7 +612,7 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                 <button
                   type="button"
                   onClick={() => setSheetOpen(false)}
-                  className="w-full bg-black text-white font-sans font-bold text-[15px] py-4 rounded-full"
+                  className="w-full bg-black text-white font-ui font-bold text-[15px] h-12 rounded-full"
                 >
                   Calculate
                 </button>

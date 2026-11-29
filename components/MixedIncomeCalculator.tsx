@@ -104,7 +104,7 @@ function CompareTable({ results, pension }: { results: Record<(typeof STRATEGIES
       <div className="px-3 pt-3 pb-1">
         <button
           onClick={() => exportToCsv(results, pension)}
-          className="text-[13px] font-sans font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
+          className="text-[13px] font-ui font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
         >
           Export to CSV
         </button>
@@ -146,12 +146,12 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
           <div>
             <FieldLabel label="Salary from your PAYE job" />
             <CurrencyInput value={inputs.jobSalary} onChange={(v) => patch({ jobSalary: v })} symbol="£" step={1000} />
-            <p className="text-[11px] font-sans text-subdued mt-1.5">Before tax, for the 2026/27 tax year</p>
+            <p className="text-[11px] font-ui text-subdued mt-1.5">Before tax, for the 2026/27 tax year</p>
           </div>
           <div>
             <FieldLabel label="Company profit before paying yourself" />
             <CurrencyInput value={inputs.profit} onChange={(v) => patch({ profit: v })} symbol="£" step={1000} />
-            <p className="text-[11px] font-sans text-subdued mt-1.5">Income minus business costs, for this year</p>
+            <p className="text-[11px] font-ui text-subdued mt-1.5">Income minus business costs, for this year</p>
           </div>
           <div>
             <FieldLabel label="How much to take out" />
@@ -163,7 +163,7 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
                 ph()?.capture('take_mode_changed', { tool: 'mixed', take: v })
               }}
             />
-            <p className="text-[11px] font-sans text-subdued mt-1.5">{TAKE_HINTS[inputs.take]}</p>
+            <p className="text-[11px] font-ui text-subdued mt-1.5">{TAKE_HINTS[inputs.take]}</p>
           </div>
         </>
       ) : (
@@ -171,7 +171,7 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
           <div>
             <FieldLabel label="Company pension contribution" />
             <CurrencyInput value={inputs.pension} onChange={(v) => patch({ pension: v })} symbol="£" step={1000} />
-            <p className={`text-[11px] font-sans mt-1.5 ${inputs.pension > PENSION_ANNUAL_ALLOWANCE ? 'text-irn' : 'text-subdued'}`}>
+            <p className={`text-[11px] font-ui mt-1.5 ${inputs.pension > PENSION_ANNUAL_ALLOWANCE ? 'text-irn' : 'text-subdued'}`}>
               {inputs.pension > PENSION_ANNUAL_ALLOWANCE
                 ? `Over the ${money(PENSION_ANNUAL_ALLOWANCE)} annual allowance`
                 : 'Paid by your company into your pension, free of tax and NI'}
@@ -180,7 +180,7 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
           <div>
             <FieldLabel label="Profits kept from earlier years" />
             <CurrencyInput value={inputs.retained} onChange={(v) => patch({ retained: v })} symbol="£" step={1000} />
-            <p className="text-[11px] font-sans text-subdued mt-1.5">After corporation tax. Can be paid out as dividends</p>
+            <p className="text-[11px] font-ui text-subdued mt-1.5">After corporation tax. Can be paid out as dividends</p>
           </div>
         </>
       )}

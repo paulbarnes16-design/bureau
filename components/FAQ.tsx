@@ -13,7 +13,7 @@ export default function FAQ({ faqs }: { faqs: FaqItem[] }) {
         <div key={i}>
           <button
             onClick={() => setOpen(open === i ? null : i)}
-            className="w-full flex items-center justify-between gap-4 py-[22px] lg:py-[18px] text-left group"
+            className="w-full flex items-center justify-between gap-4 py-[26px] lg:py-[18px] text-left group"
             aria-expanded={open === i}
             aria-controls={`faq-answer-${i}`}
           >
@@ -42,7 +42,7 @@ export default function FAQ({ faqs }: { faqs: FaqItem[] }) {
             className="overflow-hidden"
             inert={open !== i}
           >
-            <div className="pb-5 pr-8 text-[15px] font-sans text-subdued leading-relaxed space-y-3">
+            <div className="pb-5 pr-8 text-[15px] font-sans text-subdued leading-[1.5] space-y-3">
               {faq.answer.split('\n\n').map((para, j) => (
                 <p key={j} className="whitespace-pre-line">{para}</p>
               ))}

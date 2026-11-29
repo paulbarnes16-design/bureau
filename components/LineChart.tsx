@@ -74,13 +74,13 @@ export default function LineChart({ rows, inflation, labels }: {
           <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />
           <XAxis
             dataKey="year"
-            tick={{ fontSize: 11, fill: '#000000', fontFamily: 'var(--font-ui)' }}
+            tick={{ fontSize: 11, fontWeight: 700, fill: '#000000', fontFamily: 'var(--font-ui)' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             tickFormatter={fmtY}
-            tick={{ fontSize: 11, fill: '#000000', fontFamily: 'var(--font-ui)' }}
+            tick={{ fontSize: 9, fill: 'rgba(0,0,0,0.7)', fontFamily: 'var(--font-dm)' }}
             axisLine={false}
             tickLine={false}
             width={40}

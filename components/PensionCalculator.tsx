@@ -65,7 +65,7 @@ function AgeTable({ head, rows, onExport }: { head: string[]; rows: (string | nu
       <div className="px-3 pt-3 pb-1">
         <button
           onClick={onExport}
-          className="text-[13px] font-sans font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
+          className="text-[13px] font-ui font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
         >
           Export to CSV
         </button>
@@ -106,7 +106,7 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
   const inflationField = (
     <div>
       <div className="flex items-center justify-between">
-        <span className="text-[12px] leading-[1.3] font-ui text-black">{income ? 'Income rises with inflation' : "Show in today's money"}</span>
+        <span className="text-[12px] leading-[1.3] font-mono text-black">{income ? 'Income rises with inflation' : "Show in today's money"}</span>
         <Toggle checked={inputs.adjustForInflation} onChange={(v) => patch({ adjustForInflation: v })} />
       </div>
       {inputs.adjustForInflation && (
@@ -133,7 +133,7 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
               <button
                 type="button"
                 onClick={() => patch({ incomePot: Math.round(saving.pot) })}
-                className="text-[11px] font-sans text-black underline mt-1.5 hover:text-irn transition-colors"
+                className="text-[11px] font-ui text-black underline mt-1.5 hover:text-irn transition-colors"
               >
                 Use my projected pot ({money(saving.pot)})
               </button>
@@ -141,8 +141,8 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
           </div>
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-[12px] leading-[1.3] font-ui text-black">Take 25% tax-free first</span>
-              <p className="text-[11px] font-sans text-subdued">
+              <span className="text-[12px] leading-[1.3] font-mono text-black">Take 25% tax-free first</span>
+              <p className="text-[11px] font-ui text-subdued">
                 {inputs.takeLumpSum ? `${money(drawdown.lumpSum)} as cash` : 'Draw income from the whole pot'}
               </p>
             </div>
@@ -189,8 +189,8 @@ export default function PensionCalculator({ defaults, faqs, heading, howItWorks,
             <CurrencyInput value={inputs.personal} onChange={(v) => patch({ personal: v })} symbol="£" step={25} />
             <div className="flex items-center justify-between mt-3">
               <div>
-                <span className="text-[12px] leading-[1.3] font-ui text-black">Add basic-rate tax relief</span>
-                <p className="text-[11px] font-sans text-subdued">
+                <span className="text-[12px] leading-[1.3] font-mono text-black">Add basic-rate tax relief</span>
+                <p className="text-[11px] font-ui text-subdued">
                   {inputs.taxRelief ? `£${inputs.personal.toLocaleString('en-GB')} becomes £${Math.round(gross).toLocaleString('en-GB')}` : 'Off'}
                 </p>
               </div>

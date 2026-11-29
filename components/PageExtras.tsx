@@ -13,7 +13,7 @@ export function RelatedQuestions({ links }: { links?: RelatedLink[] }) {
   if (!links?.length) return null
   return (
     <div className="pt-4 mt-2 border-t border-black/[0.08]">
-      <p className="text-[12px] font-ui text-subdued mb-2">More questions</p>
+      <p className="text-[12px] leading-[1.3] font-mono text-subdued mb-2">More questions</p>
       <ul className="space-y-1.5">
         {links.map((l) => (
           <li key={l.href}>
@@ -31,8 +31,8 @@ export function RelatedQuestions({ links }: { links?: RelatedLink[] }) {
 export function HowItWorks({ items }: { items?: FaqItem[] }) {
   if (!items?.length) return null
   return (
-    <Card className="px-6 py-5">
-      <h2 className="font-wide text-[18px] leading-none text-black mb-5 lg:mb-3">How it works</h2>
+    <Card className="p-4 lg:p-6">
+      <h2 className="font-wide text-[15px] leading-none text-black mb-4 lg:mb-2">How it works</h2>
       <FAQ faqs={items} />
     </Card>
   )

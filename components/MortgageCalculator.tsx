@@ -82,7 +82,7 @@ function YearTable({ rows, tool }: { rows: MortgageYear[]; tool: string }) {
       <div className="px-3 pt-3 pb-1">
         <button
           onClick={() => exportToCsv(rows, tool)}
-          className="text-[13px] font-sans font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
+          className="text-[13px] font-ui font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
         >
           Export to CSV
         </button>
@@ -135,10 +135,10 @@ export default function MortgageCalculator({
       <div>
         <FieldLabel label={isLoan ? 'Deposit or part-exchange (optional)' : 'Deposit'} />
         <CurrencyInput value={inputs.deposit} onChange={(v) => patch({ deposit: v })} symbol="£" step={isLoan ? 500 : 1000} />
-        {!isLoan && <p className="text-[11px] font-sans text-subdued mt-1.5">{depositPct.toFixed(0)}% of the property price</p>}
+        {!isLoan && <p className="text-[11px] font-ui text-subdued mt-1.5">{depositPct.toFixed(0)}% of the property price</p>}
       </div>
       <div>
-        <FieldLabel label={isLoan ? 'Interest rate (APR)' : 'Interest rate'} />
+        <FieldLabel label={isLoan ? 'Interest rate (APR)' : 'Interest rate'} help={isLoan ? undefined : 'The yearly interest rate your lender charges.'} />
         <PercentInput value={inputs.rate} onChange={(v) => patch({ rate: v })} />
       </div>
       <div>

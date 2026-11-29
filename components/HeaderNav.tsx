@@ -57,7 +57,7 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
             >
               <path d="M10.25 1.75l-6 6 6 6" />
             </svg>
-            {open && <span className="absolute left-0 right-0 bottom-0 h-px lg:-bottom-[3px] lg:h-[2px] bg-black" aria-hidden />}
+            {open && <span className="lg:hidden absolute left-0 right-0 bottom-0 h-px bg-black" aria-hidden />}
           </button>
 
           {/* Mobile: card under "menu" */}
@@ -105,7 +105,7 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
             transition={{ duration: 0.18, ease: 'easeInOut' }}
             className="hidden lg:block overflow-hidden"
           >
-            <ul className="flex flex-wrap gap-x-12 gap-y-3 pt-10">
+            <ul className="flex flex-wrap gap-x-12 gap-y-3 pt-6">
               {MAIN_NAV.map((t) => (
                 <li key={t.href}>
                   <Link

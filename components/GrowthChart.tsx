@@ -91,14 +91,14 @@ export default function GrowthChart({ data }: { data: DataPoint[] }) {
           <XAxis
             dataKey="year"
             tickFormatter={(v) => `Yr ${v}`}
-            tick={{ fontSize: 10, fill: '#000000', fontFamily: 'var(--font-ui)' }}
+            tick={{ fontSize: 11, fontWeight: 700, fill: '#000000', fontFamily: 'var(--font-ui)' }}
             axisLine={false}
             tickLine={false}
             interval="preserveStartEnd"
           />
           <YAxis
             tickFormatter={formatYAxis}
-            tick={{ fontSize: 10, fill: '#000000', fontFamily: 'var(--font-ui)' }}
+            tick={{ fontSize: 9, fill: 'rgba(0,0,0,0.7)', fontFamily: 'var(--font-dm)' }}
             axisLine={false}
             tickLine={false}
             width={52}

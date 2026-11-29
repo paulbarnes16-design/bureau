@@ -19,20 +19,22 @@ const config: Config = {
       },
       boxShadow: {
         // 'Lighting' effect plus the 6% hairline border cards have in Figma
-        card: '0 0 0 1px rgba(0,0,0,0.06), 6px 5px 30px rgba(0,0,0,0.04)',
+        card: '0 0 0 1px rgba(0,0,0,0.06), 6px 5px 30px rgba(0,0,0,0.04)', // Lighting token + 1px 6% border
       },
       fontFamily: {
-        writer:    ['var(--font-writer)', 'serif'],
-        mamoth:    ['var(--font-mamoth)', 'serif'],
-        // Titles: PP Monument Wide Bold. Labels and small UI text: PP Monument Normal.
-        // Page title: PP Monument Extended Black
-        title:     ['var(--font-title)', 'sans-serif'],
+        // Fonts as used in the Figma file:
+        // Monument Wide Bold: page title (24), card titles (15), logo
         wide:      ['var(--font-wide)', 'sans-serif'],
+        // Monument Narrow Bold: big result numbers (41)
+        condensed: ['var(--font-narrow)', 'sans-serif'],
+        // DM Sans: input values, FAQs, Privacy Policy, chart y-axis
+        sans:      ['var(--font-dm)', 'sans-serif'],
+        // IBM Plex Sans: the results sentence
+        plex:      ['var(--font-plex)', 'sans-serif'],
+        // Monument Normal: buttons, hints (Marginal 11), tables, legends, popovers
         ui:        ['var(--font-ui)', 'sans-serif'],
-        // Big result numbers: PP Monument Narrow Bold
-        condensed: ['var(--font-narrow)', 'var(--font-pangram-condensed)', 'sans-serif'],
-        mono:      ['var(--font-fraktion)', 'ui-monospace', 'Menlo', 'monospace'],
-        sans:      ['var(--font-pangram-sans)', 'system-ui', '-apple-system', 'sans-serif'],
+        // Fraktion Mono: Body Small (12/1.3) labels and tabs, nav, footer, tags
+        mono:      ['var(--font-fraktion)', 'ui-monospace', 'monospace'],
       },
     },
   },

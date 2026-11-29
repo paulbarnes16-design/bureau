@@ -24,7 +24,7 @@ const COLOURS = [
 ]
 
 const TYPEFACES = [
-  { name: 'Wordmark',         size: 40, weight: 'Ultrabold Italic', cls: 'font-writer text-[40px] leading-none',  sample: 'bureau'      },
+  { name: 'Wordmark',         size: 40, weight: 'Ultrabold Italic', cls: 'font-wide text-[40px] leading-none',  sample: 'bureau'      },
   { name: 'Title',            size: 20, weight: 'Bold',             cls: 'font-sans font-bold text-[20px] leading-none', sample: 'Results' },
   { name: 'Display',          size: 40, weight: 'Black',   cls: 'font-condensed text-[40px] leading-none',  sample: '£12,345.67'  },
   { name: 'Body bold',        size: 15, weight: 'Bold',    cls: 'font-sans font-bold text-[15px]',                sample: 'Calculate'   },
@@ -116,7 +116,7 @@ export default function ComponentsPage() {
       {/* ── Sidebar ── */}
       <nav className="sticky top-0 h-screen overflow-y-auto bg-elevated border-r border-black/8 px-6 py-8 flex flex-col">
         <div>
-          <p className="font-writer text-lg text-black">bureau</p>
+          <p className="font-wide text-lg text-black">bureau</p>
           <p className="font-sans text-xs text-subdued mt-0.5 mb-8">component reference</p>
         </div>
         <ol className="space-y-0">
@@ -411,10 +411,10 @@ export default function ComponentsPage() {
         {/* 11 Header */}
         <Section id="header" num="11" title="Header">
           <div>
-            <span className="font-writer text-[32px] leading-none text-black">bureau</span>
+            <span className="font-wide text-[32px] leading-none text-black">bureau</span>
             <p className="font-sans text-[15px] text-black mt-1">Compound Interest Calculator</p>
           </div>
-          <p className="font-mono text-[10px] text-subdued mt-3">font-writer text-[40px] leading-none · no card · subtitle font-sans text-[15px] · mt-1</p>
+          <p className="font-mono text-[10px] text-subdued mt-3">font-wide text-[40px] leading-none · no card · subtitle font-sans text-[15px] · mt-1</p>
         </Section>
 
         <footer className="py-12 font-mono text-[10px] text-subdued">
