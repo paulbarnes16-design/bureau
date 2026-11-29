@@ -45,7 +45,7 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
           <button
             type="button"
             onClick={() => { setOpen((o) => !o); if (!open) ph()?.capture('menu_opened') }}
-            className="relative flex items-center gap-1 py-2 font-mono text-[13px] leading-[19px] text-black"
+            className="relative flex items-center gap-1 py-2 font-mono text-[13px] leading-4 text-black"
             aria-expanded={open}
             aria-controls="calculator-menu"
           >
@@ -112,7 +112,7 @@ export default function HeaderNav({ currentHref, showTools }: { currentHref?: st
                     href={t.href}
                     onClick={() => setOpen(false)}
                     aria-current={t.href === currentHref ? 'page' : undefined}
-                    className="block font-mono text-[13px] leading-[19px] lowercase text-black hover:text-irn transition-colors"
+                    className="block font-mono text-[13px] leading-4 lowercase text-black hover:text-irn transition-colors"
                   >
                     {t.name}
                   </Link>
