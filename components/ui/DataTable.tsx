@@ -39,7 +39,7 @@ export default function DataTable({
           ))}
         </tbody>
       </table>
-      {footer && <div className="px-1 pt-3 pb-1">{footer}</div>}
+      {footer && <div className="pt-4">{footer}</div>}
     </div>
   )
 }

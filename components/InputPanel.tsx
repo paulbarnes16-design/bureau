@@ -7,7 +7,11 @@ import { CurrencyInput, CurrencyList, Divider, DurationInput, FieldTitle, InputF
 
 const ph = () => (window as { posthog?: { capture: (e: string, p?: object) => void } }).posthog
 
-const FREQ_OPTIONS = (['weekly', 'monthly', 'yearly'] as Freq[]).map((f) => ({ value: f, label: FREQ_LABELS[f] }))
+const options = (fs: Freq[]) => fs.map((f) => ({ value: f, label: FREQ_LABELS[f] }))
+/** Figma TabBar Variant3: four tabs for compounding */
+const COMPOUND_OPTIONS = options(['daily', 'weekly', 'monthly', 'yearly'])
+/** Figma TabBar three-tabs: payments and withdrawals */
+const FREQ_OPTIONS = options(['weekly', 'monthly', 'yearly'])
 
 /** Compound interest fields. The card around them (Inputs or InputsSheet) comes from the layout. */
 export default function InputPanel({ values, onChange }: { values: CalcInputs; onChange: (patch: Partial<CalcInputs>) => void }) {
@@ -32,7 +36,7 @@ export default function InputPanel({ values, onChange }: { values: CalcInputs; o
             <PercentInput value={values.interestRate} onChange={(v) => onChange({ interestRate: v })} />
           </InputField>
           <InputField label="Compound frequency">
-            <TabBar options={FREQ_OPTIONS} value={values.compoundFreq} onChange={(v) => onChange({ compoundFreq: v })} />
+            <TabBar options={COMPOUND_OPTIONS} value={values.compoundFreq} onChange={(v) => onChange({ compoundFreq: v })} />
           </InputField>
           <div>
             <FieldTitle label="Compound duration" />

@@ -38,7 +38,7 @@ const config: Config = {
         background:   '#F7F6F5',
         elevated:     '#FFFFFF',
         'elevated-2': '#F5F5F5',
-        subdued:      '#949494',
+        subdued:      '#5D5D5D',
         irn:          '#FF5E6C', // Magenta
         'irn-30':     'rgba(255, 94, 108, 0.3)', // chart: deposits / principal (not a Figma token yet)
       },
