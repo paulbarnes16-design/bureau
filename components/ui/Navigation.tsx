@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { MAIN_NAV } from '@/lib/tools'
@@ -11,37 +11,27 @@ const ph = () => (window as { posthog?: { capture: (e: string, p?: object) => vo
 /**
  * Figma: Navigation (Default, Variant2 open, Variant3 mobile).
  * Site header: logo on the left, "calculators" (desktop) / "menu" (mobile) on the right.
- * On desktop, opening it adds a second row listing the calculators (Figma navigation).
- * On mobile, it opens a small card under "menu" instead.
+ * Opening it expands the header in place and pushes the page down:
+ * desktop adds a row of calculator names (Variant2); mobile adds a list of "<name> calculator" links (MobileOpen).
  */
 export default function Navigation({ currentHref, showTools }: { currentHref?: string; showTools: boolean }) {
   const [open, setOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    // Mobile card: tapping anywhere else closes it
-    const onDown = (e: MouseEvent) => {
-      if (window.innerWidth < 1024 && !menuRef.current?.contains(e.target as Node)) setOpen(false)
-    }
     window.addEventListener('keydown', onKey)
-    window.addEventListener('mousedown', onDown)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('mousedown', onDown)
-    }
+    return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
   return (
     <div className="py-4 lg:py-6">
-      <div className="flex items-end lg:items-center justify-between">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Link href="/" className="text-logo lowercase text-black">bureau</Link>
           <Tag variant="nav">Beta</Tag>
         </div>
         {showTools && (
-          <div ref={menuRef} className="relative">
           <button
             type="button"
             onClick={() => { setOpen((o) => !o); if (!open) ph()?.capture('menu_opened') }}
@@ -57,40 +47,7 @@ export default function Navigation({ currentHref, showTools }: { currentHref?: s
             >
               <path d="M10.25 1.75l-6 6 6 6" />
             </svg>
-            {open && <span className="lg:hidden absolute left-0 right-0 bottom-0 h-px bg-black" aria-hidden />}
           </button>
-
-          {/* Mobile: card under "menu" */}
-          <AnimatePresence>
-            {open && (
-              <motion.nav
-                aria-label="Calculators"
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.15 }}
-                className="lg:hidden absolute right-0 top-full mt-2 z-40 w-56 bg-elevated rounded-2xl shadow-card p-2"
-              >
-                <ul>
-                  {MAIN_NAV.map((t) => (
-                    <li key={t.href}>
-                      <Link
-                        href={t.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={t.href === currentHref ? 'page' : undefined}
-                        className={`block px-3 py-2.5 rounded-lg text-nav lowercase hover:bg-elevated-2 ${
-                          t.href === currentHref ? 'text-black underline underline-offset-4' : 'text-black'
-                        }`}
-                      >
-                        {t.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </motion.nav>
-            )}
-          </AnimatePresence>
-          </div>
         )}
       </div>
 
@@ -103,9 +60,25 @@ export default function Navigation({ currentHref, showTools }: { currentHref?: s
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.18, ease: 'easeInOut' }}
-            className="hidden lg:block overflow-hidden"
+            className="overflow-hidden"
           >
-            <ul className="flex flex-wrap gap-x-12 gap-y-3 pt-6">
+            {/* Mobile: list, 8px below the header row, links 24px apart */}
+            <ul className="lg:hidden flex flex-col gap-6 pt-4 pb-2">
+              {MAIN_NAV.map((t) => (
+                <li key={t.href}>
+                  <Link
+                    href={t.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={t.href === currentHref ? 'page' : undefined}
+                    className="block text-nav !leading-[19px] lowercase text-black hover:text-irn transition-colors"
+                  >
+                    {t.name} calculator
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {/* Desktop: one row of names, 24px below the header row, 48px apart */}
+            <ul className="hidden lg:flex flex-wrap gap-x-12 gap-y-3 pt-6">
               {MAIN_NAV.map((t) => (
                 <li key={t.href}>
                   <Link
