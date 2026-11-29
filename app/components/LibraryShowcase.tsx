@@ -30,6 +30,7 @@ const TYPE = [
   { name: 'Number', cls: 'text-number', note: 'Monument Narrow Bold 41' },
   { name: 'Body Small', cls: 'text-body-small', note: 'Monument Normal 13/1.4' },
   { name: 'Body Small Bold', cls: 'text-body-small-bold', note: 'Monument Normal Bold 13/1.2' },
+  { name: 'Data', cls: 'text-data', note: 'Monument Normal 11 (graph and table)' },
   { name: 'Marginal Reg', cls: 'text-marginal', note: 'Fraktion Mono 11' },
   { name: 'Marginal Bold', cls: 'text-marginal-bold', note: 'Fraktion Mono Bold 11' },
   { name: 'Super marginal Bold', cls: 'text-super-marginal', note: 'Fraktion Mono Bold 9, uppercase' },

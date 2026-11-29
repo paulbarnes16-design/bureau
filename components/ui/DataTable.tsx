@@ -1,6 +1,6 @@
 /**
  * Figma: Data Vis / Table. Header row on #F5F5F5 in "Marginal Bold" (Fraktion Mono Bold 11),
- * rows in "Marginal Reg" (Fraktion Mono 11), 48px rows, every other row shaded.
+ * rows in "Data" (Monument Normal 11), 48px rows, every other row shaded.
  */
 export default function DataTable({
   columns,
@@ -17,7 +17,7 @@ export default function DataTable({
 }) {
   return (
     <div className="overflow-x-auto -mx-1 outline-none">
-      <table className="w-full text-marginal text-black border-collapse table-fixed">
+      <table className="w-full text-data text-black border-collapse table-fixed">
         <colgroup>
           <col className={firstColumn} />
           {columns.slice(1).map((_, i) => <col key={i} />)}

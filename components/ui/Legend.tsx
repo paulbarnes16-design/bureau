@@ -5,7 +5,7 @@ export default function Legend({ items, className = '' }: { items: { label: stri
       {items.map((it) => (
         <div key={it.label} className="flex items-center gap-1">
           <span className="size-2.5 rounded-[1px] flex-shrink-0" style={{ background: it.color }} />
-          <span className="text-marginal text-black whitespace-nowrap">{it.label}</span>
+          <span className="text-data text-black whitespace-nowrap">{it.label}</span>
         </div>
       ))}
     </div>
