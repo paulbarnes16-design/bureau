@@ -7,13 +7,13 @@ import SectionTitle from './SectionTitle'
 import NavigationTitle from './NavigationTitle'
 import PrimaryButton from './PrimaryButton'
 
-/** Figma: Inputs (desktop). Card titled "Input values"; fields 12px apart. No Calculate button: results update live. */
+/** Figma: Inputs (desktop). Card titled "Input values"; title, fields and rows 24px apart. No Calculate button: results update live. */
 export default function Inputs({ children }: { children: React.ReactNode }) {
   return (
-    <Card as="div">
-      {/* Figma: plain 18px title here, not a 22px SectionTitle */}
+    <Card as="div" className="lg:gap-6">
+      {/* Figma: plain 18px title here, not a 22px SectionTitle; 24px between title, fields and rows */}
       <h2 className="h-[18px] flex items-center text-card-title text-black">Input values</h2>
-      <div className="flex flex-col gap-3 pb-2">{children}</div>
+      <div className="flex flex-col gap-6">{children}</div>
     </Card>
   )
 }
