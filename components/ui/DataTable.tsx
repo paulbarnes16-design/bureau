@@ -1,5 +1,5 @@
 /**
- * Figma: Data Vis / Table. Header row on #F5F5F5 in "Marginal Bold" (Fraktion Mono Bold 11),
+ * Figma: Data Vis / Table. Header row on #F5F5F5 in "Data Bold" (Monument Normal Bold 11),
  * rows in "Data" (Monument Normal 11), 48px rows, every other row shaded.
  */
 export default function DataTable({
@@ -25,7 +25,7 @@ export default function DataTable({
         <thead>
           <tr className="bg-elevated-2">
             {columns.map((c, i) => (
-              <th key={i} className="h-12 p-2 text-left text-marginal-bold align-top">{c}</th>
+              <th key={i} className="h-12 p-2 text-left text-data-bold align-top">{c}</th>
             ))}
           </tr>
         </thead>

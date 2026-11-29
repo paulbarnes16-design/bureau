@@ -18,6 +18,7 @@ const TEXT_STYLES: Record<string, Record<string, string>> = {
   '.text-body-small':     { fontFamily: 'var(--font-ui)', fontWeight: '400', fontSize: '13px', lineHeight: '1.4' },
   '.text-body-small-bold':{ fontFamily: 'var(--font-ui)', fontWeight: '700', fontSize: '13px', lineHeight: '1.2' },
   '.text-data':           { fontFamily: 'var(--font-ui)', fontWeight: '400', fontSize: '11px', lineHeight: 'normal' }, // graph and table figures
+  '.text-data-bold':      { fontFamily: 'var(--font-ui)', fontWeight: '700', fontSize: '11px', lineHeight: 'normal' }, // table headers
   // Fraktion Mono
   '.text-marginal':       { fontFamily: 'var(--font-fraktion)', fontWeight: '400', fontSize: '11px', lineHeight: 'normal' },
   '.text-marginal-bold':  { fontFamily: 'var(--font-fraktion)', fontWeight: '700', fontSize: '11px', lineHeight: 'normal' },
