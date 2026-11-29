@@ -19,8 +19,8 @@ export function FieldHint({ children, warn = false }: { children: React.ReactNod
   return <p className={`text-marginal mt-1 ${warn ? 'text-irn' : 'text-subdued'}`}>{children}</p>
 }
 
-/** Figma: Input. #F5F5F5 fill, 16% border, 8px corners, 48px tall, "Body" (Monument Normal 15). */
-const inputCls = 'w-full bg-elevated-2 ring-1 ring-inset ring-black/[0.16] rounded-lg h-12 text-body text-black outline-none focus:ring-black/[0.30] transition-colors'
+/** Figma: Input. No fill, 16% border, 8px corners, 48px tall, "Body" (Monument Normal 15). */
+const inputCls = 'w-full bg-transparent ring-1 ring-inset ring-black/[0.16] rounded-lg h-12 text-body text-black outline-none focus:ring-black/[0.30] transition-colors'
 
 export function CurrencyInput({
   value,
