@@ -26,7 +26,7 @@ export default function ResultsSummary({
 }) {
   return (
     <Card>
-      <SectionTitle title={title} as={titleAs} tag={tag} className="lg:h-[22px]" />
+      <SectionTitle title={title} as={titleAs} tag={tag} />
       <div className="lg:hidden flex flex-col gap-4">{mobileValues}</div>
       <div className="hidden lg:grid grid-cols-2 gap-x-16 gap-y-4">{desktopValues}</div>
       <p className="text-body-small text-black lg:py-2 [&_strong]:font-bold [&_strong]:leading-[1.3]">{summary}</p>

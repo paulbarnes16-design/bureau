@@ -19,7 +19,7 @@ export default function FAQs({ title = 'FAQs', items, related }: { title?: strin
   if (!items.length) return null
   return (
     <Card>
-      <SectionTitle title={title} className="h-12 lg:h-auto" />
+      <SectionTitle title={title} />
       {items.map((faq, i) => (
         <Accordion
           key={i}

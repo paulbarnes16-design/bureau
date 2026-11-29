@@ -1,6 +1,6 @@
 import Tag from './Tag'
 
-/** Figma: SectionTitle. "Card Title" (Monument Wide Bold 15), with an optional Tag on the right. */
+/** Figma: SectionTitle. 22px row: "Card Title" (Monument Wide Bold 15) with an optional Tag on the right. */
 export default function SectionTitle({
   title,
   tag,
@@ -13,7 +13,7 @@ export default function SectionTitle({
   className?: string
 }) {
   return (
-    <div className={`flex items-center gap-4 ${className}`}>
+    <div className={`flex items-center gap-4 min-h-[22px] ${className}`}>
       <Heading className="flex-1 text-card-title text-black">{title}</Heading>
       {tag && <Tag>{tag}</Tag>}
     </div>

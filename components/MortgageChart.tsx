@@ -75,7 +75,8 @@ export default function MortgageChart({
   }, [rows, series])
 
   return (
-    <div className="w-full h-56 md:h-64">
+    <div className="w-full h-[284px]">
+      {/* Figma Data Vis: 242px graph + 16px gap + 26px legend */}
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} margin={{ top: 4, right: 4, left: 0, bottom: 0 }} barCategoryGap="20%">
           <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />

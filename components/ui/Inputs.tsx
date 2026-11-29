@@ -11,7 +11,8 @@ import PrimaryButton from './PrimaryButton'
 export default function Inputs({ children }: { children: React.ReactNode }) {
   return (
     <Card as="div">
-      <SectionTitle title="Input values" />
+      {/* Figma: plain 18px title here, not a 22px SectionTitle */}
+      <h2 className="h-[18px] flex items-center text-card-title text-black">Input values</h2>
       <div className="flex flex-col gap-3 pb-2">{children}</div>
     </Card>
   )
