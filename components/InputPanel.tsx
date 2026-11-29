@@ -65,7 +65,7 @@ export function FieldLabel({ label, help }: { label: string; help?: string }) {
         {open && text && (
           <motion.div
             id={id}
-            role="dialog"
+            role="tooltip"
             aria-label={label}
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -73,14 +73,7 @@ export function FieldLabel({ label, help }: { label: string; help?: string }) {
             transition={{ duration: 0.15 }}
             className="absolute left-0 top-full z-20 w-[260px] max-w-[calc(100vw-32px)] bg-elevated rounded-xl shadow-card p-3 space-y-1"
           >
-            <div className="flex items-center gap-4">
-              <p className="flex-1 font-ui font-bold text-[12px] leading-[1.3] text-black">{label}</p>
-              <button type="button" onClick={() => setOpen(false)} className="text-black" aria-label="Close">
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                  <path d="M3 3l10 10M13 3L3 13" />
-                </svg>
-              </button>
-            </div>
+            <p className="font-ui font-bold text-[12px] leading-[1.3] text-black">{label}</p>
             <p className="font-ui text-[12px] leading-[1.4] text-subdued">{text}</p>
           </motion.div>
         )}

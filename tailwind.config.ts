@@ -29,9 +29,7 @@ const config: Config = {
         condensed: ['var(--font-narrow)', 'sans-serif'],
         // DM Sans: input values, FAQs, Privacy Policy, chart y-axis
         sans:      ['var(--font-dm)', 'sans-serif'],
-        // IBM Plex Sans: the results sentence
-        plex:      ['var(--font-plex)', 'sans-serif'],
-        // Monument Normal: buttons, hints (Marginal 11), tables, legends, popovers
+        // Monument Normal: results sentence (Body 15/1.5), buttons, hints, tables, popovers
         ui:        ['var(--font-ui)', 'sans-serif'],
         // Fraktion Mono: Body Small (12/1.3) labels and tabs, nav, footer, tags
         mono:      ['var(--font-fraktion)', 'ui-monospace', 'monospace'],

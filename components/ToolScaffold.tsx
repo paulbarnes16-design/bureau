@@ -91,7 +91,7 @@ export default function ToolScaffold({
             )}
             <div className="lg:hidden space-y-4 mb-8">{mobileStats}</div>
             <div className="hidden lg:grid grid-cols-2 gap-x-16 gap-y-4 mb-4">{desktopStats}</div>
-            <p className="text-[15px] lg:text-[20px] font-plex text-black leading-[1.5] mb-8 lg:mb-0">{summary}</p>
+            <p className="text-[15px] font-ui text-black leading-[1.5] lg:py-2 mb-8 lg:mb-0">{summary}</p>
             <button
               onClick={openSheet}
               className="lg:hidden w-full bg-black rounded-full h-12 text-[15px] font-ui font-bold text-white"

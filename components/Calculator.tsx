@@ -276,7 +276,7 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                         <span className="font-condensed text-[41px] text-black leading-none"><AnimatedValue value={result.interestEarned} symbol={sym} /></span>
                         <CopyButton value={fmtResult(result.interestEarned)} />
                       </div>
-                      <p className="text-[15px] lg:text-[20px] font-plex text-black leading-[1.5]">
+                      <p className="text-[15px] font-ui text-black leading-[1.5] lg:py-2">
                         {summaryParts.map((part, i) =>
                           i % 2 === 1 ? <strong key={i}>{part}</strong> : <span key={i}>{part}</span>
                         )}
@@ -300,7 +300,7 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                         <span className="font-condensed text-[41px] text-black leading-none">{compoundedRate.toFixed(2)}%</span>
                         <CopyButton value={`${compoundedRate.toFixed(2)}%`} />
                       </div>
-                      <p className="text-[15px] lg:text-[20px] font-plex text-black leading-[1.5]">
+                      <p className="text-[15px] font-ui text-black leading-[1.5] lg:py-2">
                         Over <strong>{inputs.durationYears} year{inputs.durationYears !== 1 ? 's' : ''}</strong> your total return was <strong>{allTimeReturn.toFixed(1)}%</strong>, compounding at <strong>{compoundedRate.toFixed(2)}%</strong> per year{inputs.adjustForInflation ? <>, after <strong>{inputs.inflationRate}%</strong> inflation</> : ''}.
                       </p>
                     </motion.div>
@@ -326,7 +326,7 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                         </span>
                         <CopyButton value={`${sym}${Math.round(result.totalDeposits).toLocaleString('en-GB')}`} />
                       </div>
-                      <p className="text-[15px] lg:text-[20px] font-plex text-black leading-[1.5]">
+                      <p className="text-[15px] font-ui text-black leading-[1.5] lg:py-2">
                         With a {inputs.adjustForInflation ? 'real' : ''} return of <strong>{compoundedRate.toFixed(2)}%</strong> your money doubles every <strong>{isFinite(timeToDouble) ? `${timeToDouble.toFixed(1)} years` : '—'}</strong>. You put in <strong>{sym}{Math.round(result.totalDeposits).toLocaleString('en-GB')}</strong> of your own money.
                       </p>
                     </motion.div>
@@ -405,7 +405,7 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
                   </div>
                 </div>
               </div>
-              <p className="text-[15px] lg:text-[20px] font-plex text-black leading-[1.5]">
+              <p className="text-[15px] font-ui text-black leading-[1.5] lg:py-2">
                 {summaryParts.map((part, i) =>
                   i % 2 === 1 ? <strong key={i}>{part}</strong> : <span key={i}>{part}</span>
                 )}

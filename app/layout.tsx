@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { DM_Sans, IBM_Plex_Sans } from 'next/font/google'
+import { DM_Sans } from 'next/font/google'
 import localFont from 'next/font/local'
 import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
@@ -7,9 +7,8 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 
 // Pangram Pangram fonts, licensed for web use
-// Body copy fonts, as used in the Figma file: DM Sans (inputs, FAQs, links) and IBM Plex Sans (results sentence)
+// DM Sans: body copy as used in the Figma components (inputs, FAQs, links, chart labels)
 const dmSans = DM_Sans({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-dm', display: 'swap' })
-const plexSans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-plex', display: 'swap' })
 const monumentWide = localFont({ src: '../fonts/PPMonumentWide-Bold.woff2', weight: '700', variable: '--font-wide', display: 'swap' })
 const monumentNarrow = localFont({ src: '../fonts/PPMonumentNarrow-Bold.woff2', weight: '700', variable: '--font-narrow', display: 'swap' })
 const monumentNormal = localFont({
@@ -85,7 +84,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-GB"
-      className={`${dmSans.variable} ${plexSans.variable} ${monumentWide.variable} ${monumentNarrow.variable} ${monumentNormal.variable} ${fraktionMono.variable}`}
+      className={`${dmSans.variable} ${monumentWide.variable} ${monumentNarrow.variable} ${monumentNormal.variable} ${fraktionMono.variable}`}
     >
       <body className="font-sans antialiased">
         {children}

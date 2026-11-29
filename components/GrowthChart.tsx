@@ -106,7 +106,7 @@ export default function GrowthChart({ data }: { data: DataPoint[] }) {
           <Tooltip content={<CustomTooltip />} />
           <Legend
             formatter={(value) => (
-              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#000000' }}>
+              <span style={{ fontFamily: 'var(--font-dm)', fontSize: 11, color: '#000000' }}>
                 {value}
               </span>
             )}
