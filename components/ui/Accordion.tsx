@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion'
 
 /**
- * Figma: Accordian. Question in "Body", answer in "Body" grey 12px below; the plus turns into a cross when open.
+ * Figma: Accordian. Question in "Body Small", answer in "Body Small" grey 12px below; the plus turns into a cross when open.
  * The answer stays in the page when closed so search engines can read it.
  */
 export default function Accordion({
@@ -27,7 +27,7 @@ export default function Accordion({
         aria-expanded={open}
         aria-controls={id}
       >
-        <span className="flex-1 text-body text-black group-hover:text-irn transition-colors">{question}</span>
+        <span className="flex-1 text-body-small text-black group-hover:text-irn transition-colors">{question}</span>
         <motion.span
           animate={{ rotate: open ? 45 : 0 }}
           transition={{ duration: 0.18, ease: 'easeInOut' }}
@@ -48,7 +48,7 @@ export default function Accordion({
         className="overflow-hidden"
         inert={!open}
       >
-        <div className="pt-3 pr-8 text-body text-subdued space-y-3">
+        <div className="pt-3 pr-8 text-body-small text-subdued space-y-3">
           {answer.split('\n\n').map((para, j) => (
             <p key={j} className="whitespace-pre-line">{para}</p>
           ))}

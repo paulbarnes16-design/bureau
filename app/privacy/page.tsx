@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <SiteShell title="Privacy Policy" currentHref="/privacy" showTools={false}>
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-[42px]">
-      <Card className="lg:col-start-5 lg:col-span-8 text-body text-black">
+      <Card className="lg:col-start-5 lg:col-span-8 text-body-small text-black">
         <p className="text-body-small text-subdued">Last updated: April 2026</p>
         <p>
           Bureau is a UK-based personal finance tool operated as a sole trader business.

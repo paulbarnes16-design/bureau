@@ -15,8 +15,6 @@ const TEXT_STYLES: Record<string, Record<string, string>> = {
   // Monument Narrow Bold
   '.text-number':         { fontFamily: 'var(--font-narrow)', fontWeight: '700', fontSize: '41px', lineHeight: '1' },
   // Monument Normal
-  '.text-body':           { fontFamily: 'var(--font-ui)', fontWeight: '400', fontSize: '15px', lineHeight: '1.5' },
-  '.text-body-bold':      { fontFamily: 'var(--font-ui)', fontWeight: '700', fontSize: '15px', lineHeight: '1.5' },
   '.text-body-small':     { fontFamily: 'var(--font-ui)', fontWeight: '400', fontSize: '13px', lineHeight: '1.3' },
   '.text-body-small-bold':{ fontFamily: 'var(--font-ui)', fontWeight: '700', fontSize: '13px', lineHeight: '1.2' },
   // Fraktion Mono

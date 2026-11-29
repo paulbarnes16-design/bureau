@@ -15,7 +15,7 @@ const COLOURS = [
   { name: 'Background', value: '#F7F6F5' },
   { name: 'Elevated', value: '#FFFFFF' },
   { name: 'Elevated 2', value: '#F5F5F5' },
-  { name: 'Subdued', value: '#949494' },
+  { name: 'Subdued', value: '#5D5D5D' },
   { name: 'Black', value: '#000000' },
   { name: 'Magenta', value: '#FF5E6C' },
   { name: 'Magenta 30% (chart)', value: 'rgba(255,94,108,0.3)' },
@@ -23,17 +23,18 @@ const COLOURS = [
   { name: 'Border 16%', value: 'rgba(0,0,0,0.16)' },
 ]
 
+// Named text styles from tailwind.config.ts (the same names as in Figma)
 const TYPE = [
-  { name: 'Subtitle (page title)', cls: 'font-wide text-[24px] leading-none', note: 'Monument Wide Bold 24 (18 on mobile)' },
-  { name: 'Card Title', cls: 'font-wide text-[15px] leading-none', note: 'Monument Wide Bold 15' },
-  { name: 'Number', cls: 'font-condensed text-[41px] leading-none', note: 'Monument Narrow Bold 41' },
-  { name: 'Body', cls: 'font-ui text-[15px] leading-[1.5]', note: 'Monument Normal 15/1.5' },
-  { name: 'Body Bold', cls: 'font-ui font-bold text-[15px] leading-[1.5]', note: 'Monument Normal Bold 15/1.5' },
-  { name: 'Body Small', cls: 'font-mono text-[12px] leading-[1.3]', note: 'Fraktion Mono 12/1.3' },
-  { name: 'Marginal Bold', cls: 'font-ui font-bold text-[11px]', note: 'Monument Normal Bold 11' },
-  { name: 'Marginal Reg', cls: 'font-ui text-[11px]', note: 'Monument Normal 11' },
-  { name: 'Super marginal Bold', cls: 'font-mono font-bold text-[9px] uppercase', note: 'Fraktion Mono Bold 9' },
-  { name: 'Input / FAQ (DM Sans)', cls: 'font-sans text-[15px]', note: 'DM Sans 15' },
+  { name: 'Subtitle (page title)', cls: 'text-subtitle', note: 'Monument Wide Bold 24 (18/1.2 on mobile)' },
+  { name: 'Card Title', cls: 'text-card-title', note: 'Monument Wide Bold 15' },
+  { name: 'Number', cls: 'text-number', note: 'Monument Narrow Bold 41' },
+  { name: 'Body Small', cls: 'text-body-small', note: 'Monument Normal 13/1.3' },
+  { name: 'Body Small Bold', cls: 'text-body-small-bold', note: 'Monument Normal Bold 13/1.2' },
+  { name: 'Marginal Reg', cls: 'text-marginal', note: 'Fraktion Mono 11' },
+  { name: 'Marginal Bold', cls: 'text-marginal-bold', note: 'Fraktion Mono Bold 11' },
+  { name: 'Super marginal Bold', cls: 'text-super-marginal', note: 'Fraktion Mono Bold 9, uppercase' },
+  { name: 'Nav', cls: 'text-nav', note: 'Fraktion Mono 13/16' },
+  { name: 'Logo', cls: 'text-logo', note: 'Monument Wide Bold 12' },
 ]
 
 function Section({ name, children }: { name: string; children: React.ReactNode }) {

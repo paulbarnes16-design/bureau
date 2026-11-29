@@ -19,8 +19,8 @@ export function FieldHint({ children, warn = false }: { children: React.ReactNod
   return <p className={`text-marginal mt-1 ${warn ? 'text-irn' : 'text-subdued'}`}>{children}</p>
 }
 
-/** Figma: Input. No fill, 16% border, 8px corners, 48px tall, "Body" (Monument Normal 15). */
-const inputCls = 'w-full bg-transparent ring-1 ring-inset ring-black/[0.16] rounded-lg h-12 text-body text-black outline-none focus:ring-black/[0.30] transition-colors'
+/** Figma: Input. No fill, 16% border, 8px corners, 48px tall, "Body Small" (Monument Normal 13/1.3). */
+const inputCls = 'w-full bg-transparent ring-1 ring-inset ring-black/[0.16] rounded-lg h-12 text-body-small text-black outline-none focus:ring-black/[0.30] transition-colors'
 
 export function CurrencyInput({
   value,
@@ -45,7 +45,7 @@ export function CurrencyInput({
 
   return (
     <div className="relative">
-      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body text-black pointer-events-none select-none leading-none">{symbol}</span>
+      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body-small text-black pointer-events-none select-none leading-none">{symbol}</span>
       <input
         type="text"
         inputMode="numeric"
@@ -108,7 +108,7 @@ export function PercentInput({
         }}
         onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ''); setDraft(v) }}
       />
-      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-body text-black pointer-events-none select-none">%</span>
+      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-body-small text-black pointer-events-none select-none">%</span>
     </div>
   )
 }
@@ -160,7 +160,7 @@ export function DurationInput({
         }}
         onChange={(e) => { const v = e.target.value.replace(/[^\d]/g, ''); setDraft(v) }}
       />
-      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-body text-black pointer-events-none select-none">{suffix}</span>
+      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-body-small text-black pointer-events-none select-none">{suffix}</span>
     </div>
   )
 }

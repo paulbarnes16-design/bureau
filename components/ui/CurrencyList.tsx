@@ -13,7 +13,7 @@ export function CurrencySelector({ symbol, active }: { symbol: string; active: b
   )
 }
 
-/** Figma: List. CurrencySelector, name in Monument Normal 15 ("Body") and a boxed tick when selected. */
+/** Figma: List. CurrencySelector, name in "Body Small" and a boxed tick when selected. */
 export default function CurrencyList({ currencies, selected, onSelect }: { currencies: Currency[]; selected: string; onSelect: (c: Currency) => void }) {
   return (
     <div className="flex flex-col gap-3">
@@ -22,7 +22,7 @@ export default function CurrencyList({ currencies, selected, onSelect }: { curre
         return (
           <button key={c.code} type="button" onClick={() => onSelect(c)} aria-pressed={active} className="w-full flex items-center gap-4">
             <CurrencySelector symbol={c.symbol} active={active} />
-            <span className="flex-1 text-left text-body text-black">{c.name}</span>
+            <span className="flex-1 text-left text-body-small text-black">{c.name}</span>
             {active && (
               <span className="size-6 flex items-center justify-center flex-shrink-0" aria-hidden>
                 <span className="size-[18px] rounded-[3px] bg-black flex items-center justify-center">

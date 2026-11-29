@@ -36,7 +36,7 @@ export default function FAQs({ title = 'FAQs', items, related }: { title?: strin
           <ul className="space-y-1.5">
             {related.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-body text-black underline hover:text-irn transition-colors">{l.title}</Link>
+                <Link href={l.href} className="text-body-small text-black underline hover:text-irn transition-colors">{l.title}</Link>
               </li>
             ))}
           </ul>
