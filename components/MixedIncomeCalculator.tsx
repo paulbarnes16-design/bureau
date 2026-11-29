@@ -30,12 +30,6 @@ const TAKE_OPTIONS: { value: TakeMode; label: string }[] = [
   { value: 'taper', label: 'Under £100k' },
 ]
 
-const TAKE_HINTS: Record<TakeMode, string> = {
-  all: 'Take all of this year\'s profit out of the company',
-  basic: `Keep your total income under ${money(HIGHER_RATE_START)}, so nothing is taxed at the higher rate`,
-  taper: `Keep your total income under ${money(TAPER_START)}, so you keep your full personal allowance`,
-}
-
 const STRATEGIES = [
   { key: 'best', name: 'Best mix' },
   { key: 'dividendsOnly', name: 'Dividends only' },
@@ -116,12 +110,10 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
           <div>
             <FieldTitle label="Salary from your PAYE job" />
             <CurrencyInput value={inputs.jobSalary} onChange={(v) => patch({ jobSalary: v })} symbol="£" step={1000} />
-            <FieldHint>Before tax, for the 2026/27 tax year</FieldHint>
           </div>
           <div>
             <FieldTitle label="Company profit before paying yourself" />
             <CurrencyInput value={inputs.profit} onChange={(v) => patch({ profit: v })} symbol="£" step={1000} />
-            <FieldHint>Income minus business costs, for this year</FieldHint>
           </div>
           <div>
             <FieldTitle label="How much to take out" />
@@ -133,7 +125,6 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
                 ph()?.capture('take_mode_changed', { tool: 'mixed', take: v })
               }}
             />
-            <FieldHint>{TAKE_HINTS[inputs.take]}</FieldHint>
           </div>
         </>
       ) : (
@@ -141,16 +132,14 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
           <div>
             <FieldTitle label="Company pension contribution" />
             <CurrencyInput value={inputs.pension} onChange={(v) => patch({ pension: v })} symbol="£" step={1000} />
-            <FieldHint warn={inputs.pension > PENSION_ANNUAL_ALLOWANCE}>
-              {inputs.pension > PENSION_ANNUAL_ALLOWANCE
-                ? `Over the ${money(PENSION_ANNUAL_ALLOWANCE)} annual allowance`
-                : 'Paid by your company into your pension, free of tax and NI'}
-            </FieldHint>
+            {/* Live warning only; the explanation is in the "?" */}
+            {inputs.pension > PENSION_ANNUAL_ALLOWANCE && (
+              <FieldHint warn>Over the {money(PENSION_ANNUAL_ALLOWANCE)} annual allowance</FieldHint>
+            )}
           </div>
           <div>
             <FieldTitle label="Profits kept from earlier years" />
             <CurrencyInput value={inputs.retained} onChange={(v) => patch({ retained: v })} symbol="£" step={1000} />
-            <FieldHint>After corporation tax. Can be paid out as dividends</FieldHint>
           </div>
         </>
       )}

@@ -49,12 +49,12 @@ export const FIELD_HELP: Record<string, string> = {
   'Shares growth': 'The yearly return you expect from your stocks and shares ISA, before fees.',
   'Stocks & shares fees per year': 'Platform and fund fees, as a yearly percentage of your balance.',
   'Time': 'How many years to look ahead.',
-  'Income tax band': 'Your income tax band. It sets the tax you would pay on interest outside an ISA.',
+  'Income tax band': 'Your income tax band. It sets the tax you would pay on interest outside an ISA. Tax on savings interest rises to 24%, 44% or 49% from April 2027.',
 
   // Mixed income
-  'Salary from your PAYE job': 'Your yearly salary from your employer, before tax.',
-  'Company profit before paying yourself': 'Your company’s profit this year, before your salary, dividends or pension.',
+  'Salary from your PAYE job': 'Your yearly salary from your employer, before tax, for the 2026/27 tax year.',
+  'Company profit before paying yourself': 'Your company’s income minus business costs this year, before your salary, dividends or pension.',
   'How much to take out': 'All takes this year’s profit out. Basic rate keeps your income in the basic-rate band. Under £100k keeps it below £100,000, so you keep your full Personal Allowance.',
-  'Company pension contribution': 'Pension your company pays for you. It counts as a business cost, so it reduces corporation tax.',
+  'Company pension contribution': 'Pension your company pays for you, free of income tax and National Insurance. It counts as a business cost, so it reduces corporation tax.',
   'Profits kept from earlier years': 'Profit left in the company from earlier years, after corporation tax. It can be paid out as dividends.',
 }

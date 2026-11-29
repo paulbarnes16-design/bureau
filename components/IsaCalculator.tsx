@@ -116,9 +116,6 @@ export default function IsaCalculator({ defaults, faqs, startIso, heading, howIt
           <div>
             <FieldTitle label="Income tax band" />
             <TabBar options={BAND_OPTIONS} value={inputs.taxBand} onChange={(v) => patch({ taxBand: v })} />
-            <FieldHint>
-              Used to estimate the tax an ISA saves on cash interest. Savings tax rises to 24%, 44% or 49% from April 2027
-            </FieldHint>
           </div>
           <div>
             <FieldTitle label="Stocks & shares fees per year" />
