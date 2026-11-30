@@ -1,11 +1,8 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
-import Card from './Card'
-import FAQ from './FAQ'
-import Stat from './Stat'
-import { HowItWorks } from './PageExtras'
-import { FieldLabel, PercentInput } from './InputPanel'
+import Image from 'next/image'
+import { Accordion, Card, FieldTitle, PercentInput, SectionTitle } from './ui'
 import { analyse, combine, type RegularPayment } from '@/lib/statement/analyse'
 import { CANCEL_LINKS } from '@/lib/statement/cancel'
 import { demoTransactions } from '@/lib/statement/demo'
@@ -38,20 +35,20 @@ const bucket = (n: number) => (n < 50 ? '<50' : n < 200 ? '50-199' : n < 500 ? '
 function PaymentRow({ p, removed, onToggle }: { p: RegularPayment; removed?: boolean; onToggle?: () => void }) {
   const cancelLink = CANCEL_LINKS[p.name]
   return (
-    <div className="py-3 flex items-start justify-between gap-3 border-t border-black/[0.08] first:border-t-0">
+    <div className="py-3 flex items-start justify-between gap-3 border-t border-black/[0.06] first:border-t-0">
       <div className="min-w-0">
-        <p className={`font-sans text-[15px] text-black truncate ${removed ? 'line-through text-black/40' : ''}`}>{p.name}</p>
-        <p className="text-[12px] font-sans text-subdued">
+        <p className={`text-body-small-bold truncate ${removed ? 'line-through text-black/40' : 'text-black'}`}>{p.name}</p>
+        <p className="text-marginal text-subdued mt-1">
           {FREQ_LABEL[p.frequency]} · {pence(p.amount)}
           {p.frequency === 'once' && ' · could be yearly or new'}
           {p.priceRise && (
-            <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-irn/15 text-irn font-bold">
+            <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-irn/15 text-irn text-marginal-bold">
               Up from {pence(p.priceRise.from)}
             </span>
           )}
         </p>
         {cancelLink && (
-          <p className="text-[12px] font-sans mt-0.5">
+          <p className="text-marginal mt-1">
             <a href={cancelLink.url} target="_blank" rel="noopener noreferrer" className="underline text-black hover:text-irn">
               How to cancel ↗
             </a>
@@ -60,14 +57,14 @@ function PaymentRow({ p, removed, onToggle }: { p: RegularPayment; removed?: boo
         )}
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
-        <span className="font-sans text-[15px] text-black tabular-nums">{money(p.yearlyCost)}/yr</span>
+        <span className="text-body-small text-black tabular-nums">{money(p.yearlyCost)}/yr</span>
         {onToggle && (
           <button
             type="button"
             onClick={onToggle}
             aria-pressed={removed}
-            className={`text-[12px] font-sans font-bold rounded-full px-3 py-1.5 transition-colors ${
-              removed ? 'bg-irn text-white' : 'ring-1 ring-inset ring-black/[0.15] text-black hover:bg-black/5'
+            className={`text-body-small-bold rounded-full px-3 py-1.5 transition-colors ${
+              removed ? 'bg-irn text-white' : 'ring-1 ring-inset ring-black/[0.12] text-black hover:bg-black/5'
             }`}
           >
             {removed ? 'Removed' : 'Remove?'}
@@ -76,6 +73,30 @@ function PaymentRow({ p, removed, onToggle }: { p: RegularPayment; removed?: boo
       </div>
     </div>
   )
+}
+
+/** Badge text that runs round the circle next to the hero */
+const BADGE = 'NO PERSONAL DATA STORED • NO SIGN UP • '
+
+function Badge() {
+  return (
+    <div className="relative size-[150px] lg:size-[215px] flex-shrink-0" aria-hidden>
+      <svg viewBox="0 0 215 215" className="absolute inset-0 size-full animate-[spin_30s_linear_infinite] motion-reduce:animate-none">
+        <defs>
+          <path id="badge-circle" d="M107.5,107.5 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
+        </defs>
+        <text className="font-[family-name:var(--font-fraktion)] font-bold" fontSize="16.5" fill="#000">
+          <textPath href="#badge-circle" textLength="500" lengthAdjust="spacing">{BADGE}</textPath>
+        </text>
+      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/statement/heart.svg" alt="" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[27%]" />
+    </div>
+  )
+}
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-subtitle-sm lg:text-subtitle text-black">{children}</h2>
 }
 
 /**
@@ -93,6 +114,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
   const [showTransactions, setShowTransactions] = useState(false)
   const [bank, setBank] = useState('')
   const [reported, setReported] = useState(false)
+  const [openFaq, setOpenFaq] = useState<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const transactions = useMemo(() => combine(files.map((f) => f.transactions)), [files])
@@ -183,256 +205,301 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
   const maxSpend = Math.max(1, ...(a?.spending.map((s) => s.monthly) ?? [1]))
   const balanceOk = checked === 0 ? null : matched / checked >= 0.95
 
-  const upload = (
-    <div className="space-y-4">
-      <div
-        onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => { e.preventDefault(); setDragging(false); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files) }}
-        onClick={() => inputRef.current?.click()}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click() }}
-        className={`rounded-xl border-2 border-dashed px-4 py-8 text-center cursor-pointer transition-colors ${
-          dragging ? 'border-irn bg-irn/5' : 'border-black/[0.15] hover:border-black/30'
-        }`}
-      >
-        <p className="font-sans font-bold text-[15px] text-black">{busy ? 'Reading…' : 'Drop bank statements here'}</p>
-        <p className="text-[13px] font-sans text-subdued mt-1">PDF or CSV, from any UK bank. 2–3 months works best.</p>
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".pdf,.csv,.txt,application/pdf,text/csv"
-          multiple
-          className="hidden"
-          onChange={(e) => { if (e.target.files?.length) addFiles(e.target.files); e.target.value = '' }}
-        />
-      </div>
-      <p className="text-[12px] font-sans text-subdued leading-relaxed">
-        <strong className="text-black">Your statement never leaves your device.</strong> It&apos;s read by your browser, nothing is
-        uploaded or stored, and it&apos;s gone when you close the page.
-      </p>
-      {files.length > 0 && (
-        <ul className="space-y-1">
-          {files.map((f) => (
-            <li key={f.name} className="text-[13px] font-sans text-black flex justify-between gap-2">
-              <span className="truncate">{f.name}</span>
-              <span className="text-subdued flex-shrink-0">{f.transactions.length} rows</span>
-            </li>
+  const results = a && (
+    <div className="max-w-[805px] mx-auto w-full space-y-4 lg:space-y-6">
+      <Card>
+        <SectionTitle title={isDemo ? 'Example' : 'Results'} />
+        <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+          {[
+            ['Regular payments a year', money(regularYearly)],
+            ['Subscriptions a year', money(subsYearly)],
+            ['You could save a year', money(couldSave)],
+            ['Spending a month', money(a.spending.reduce((s, c) => s + c.monthly, 0))],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <p className="text-marginal text-subdued">{label}</p>
+              <p className="text-number text-black mt-1">{value}</p>
+            </div>
           ))}
-        </ul>
-      )}
-      {error && <p className="text-[13px] font-sans text-irn">{error}</p>}
-      <div className="flex gap-2">
-        {!files.length || isDemo ? (
-          <button type="button" onClick={loadDemo} className="text-[13px] font-sans font-bold text-black ring-1 ring-inset ring-black/[0.15] rounded-full px-4 py-2 hover:bg-black/5">
-            Try an example
-          </button>
-        ) : null}
-        {files.length > 0 && (
-          <button type="button" onClick={reset} className="text-[13px] font-sans font-bold text-black ring-1 ring-inset ring-black/[0.15] rounded-full px-4 py-2 hover:bg-black/5">
-            Start again
-          </button>
-        )}
-      </div>
-      {a && idle > 0 && (
-        <div>
-          <FieldLabel label="Savings rate to compare" />
-          <PercentInput value={savingsRate} onChange={setSavingsRate} max={20} />
-          <p className="text-[11px] font-sans text-subdued mt-1.5">An easy-access savings rate you could get, used for money left idle</p>
         </div>
+        <p className="text-body-small text-black">
+          From {fmtDate(a.from)} to {fmtDate(a.to)} we found <strong>{a.regular.length} regular payments</strong> costing{' '}
+          <strong>{money(regularYearly)} a year</strong>, including <strong>{subs.length} subscriptions</strong>.
+          {rises.length > 0 && <> <strong>{rises.length}</strong> went up in price.</>}
+          {removed.size === 0 && subs.length > 0 && <> Tap <strong>Remove?</strong> on anything you don&apos;t use to see what you&apos;d save.</>}
+          {removeYearly > 0 && <> Removing the ones you&apos;ve marked saves <strong>{money(removeYearly)} a year</strong>.</>}
+        </p>
+      </Card>
+
+      {subs.length > 0 && (
+        <Card>
+          <SectionTitle title="Subscriptions" tag={`${money(subsYearly)}/yr`} />
+          <div>{subs.map((p) => <PaymentRow key={p.key} p={p} removed={removed.has(p.key)} onToggle={() => toggle(p)} />)}</div>
+        </Card>
       )}
+
+      {bills.length > 0 && (
+        <Card>
+          <SectionTitle title="Bills" tag={`${money(bills.reduce((s, p) => s + p.yearlyCost, 0))}/yr`} />
+          <div>{bills.map((p) => <PaymentRow key={p.key} p={p} />)}</div>
+          {billTips.length > 0 && (
+            <ul className="pt-4 border-t border-black/[0.06] space-y-2">
+              {billTips.map((c) => (
+                <li key={c} className="text-body-small text-black">
+                  <strong>{CATEGORY[c].label}:</strong> {CATEGORY[c].tip}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
+
+      {others.length > 0 && (
+        <Card>
+          <SectionTitle title="Other regular payments" />
+          <p className="text-body-small text-subdued">Direct debits, standing orders and repeat payments we couldn&apos;t put in a group.</p>
+          <div>{others.map((p) => <PaymentRow key={p.key} p={p} removed={removed.has(p.key)} onToggle={() => toggle(p)} />)}</div>
+        </Card>
+      )}
+
+      {idle > 0 && (
+        <Card>
+          <SectionTitle title="Money sitting idle" />
+          <p className="text-body-small text-black">
+            At least <strong>{money(idle)}</strong> stayed in your account the whole time. In an easy-access savings account at{' '}
+            {savingsRate}% it would earn about <strong>{money(idleInterest)} a year</strong>.
+          </p>
+          <div className="max-w-[240px]">
+            <FieldTitle label="Savings rate to compare" help="An easy-access savings rate you could get, used for money left idle" />
+            <PercentInput value={savingsRate} onChange={setSavingsRate} max={20} />
+          </div>
+        </Card>
+      )}
+
+      <Card>
+        <SectionTitle title="Where your money goes" tag="A month" />
+        <div className="space-y-2.5">
+          {a.spending.map((s) => (
+            <div key={s.category} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3">
+              <span className="text-data text-black truncate">{s.label}</span>
+              <div className="h-2 rounded-full bg-black/[0.06] overflow-hidden">
+                <div className="h-full rounded-full bg-irn" style={{ width: `${(s.monthly / maxSpend) * 100}%` }} />
+              </div>
+              <span className="text-data text-black tabular-nums">{money(s.monthly)}</span>
+            </div>
+          ))}
+        </div>
+        {a.fees > 0 && (
+          <p className="text-body-small text-black pt-4 border-t border-black/[0.06]">
+            <strong>Bank fees and interest: {pence(a.fees)}</strong> over this period. {CATEGORY.fees.tip}
+          </p>
+        )}
+      </Card>
+
+      <Card>
+        <SectionTitle title="Check we read it right" />
+        <p className="text-body-small text-black">
+          We read <strong>{a.transactionCount} transactions</strong>: {pence(a.moneyIn)} in and {pence(a.moneyOut)} out.{' '}
+          {balanceOk === true && <>Every running balance on the statement matches, so nothing was missed. ✓</>}
+          {balanceOk === false && (
+            <span className="text-irn">
+              Only {matched} of {checked} running balances matched, so some rows may be wrong. Check the list below.
+            </span>
+          )}
+          {balanceOk === null && <>This statement has no running balance, so check the totals against it.</>}
+        </p>
+        <button
+          type="button"
+          onClick={() => setShowTransactions((v) => !v)}
+          className="self-start text-body-small-bold text-white bg-black rounded-full px-4 py-2 hover:opacity-80 transition-opacity"
+        >
+          {showTransactions ? 'Hide transactions' : 'Show transactions'}
+        </button>
+        {showTransactions && (
+          <div className="overflow-x-auto max-h-[480px] overflow-y-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="bg-black/[0.06] sticky top-0">
+                  {['Date', 'Description', 'Amount'].map((h) => (
+                    <th key={h} className={`text-data-bold text-black px-3 py-3 ${h === 'Amount' ? 'text-right' : 'text-left'}`}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {transactions.map((t, i) => (
+                  <tr key={i} className={i % 2 === 1 ? 'bg-black/[0.03]' : ''}>
+                    <td className="px-3 py-2 text-data text-black whitespace-nowrap">{fmtDate(t.date)}</td>
+                    <td className="px-3 py-2 text-data text-black">{t.description}</td>
+                    <td className={`px-3 py-2 text-right tabular-nums whitespace-nowrap ${t.amount > 0 ? 'text-data-bold' : 'text-data'} text-black`}>
+                      {t.amount > 0 ? '+' : ''}{pence(t.amount)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {!isDemo && (
+          <div className="pt-4 border-t border-black/[0.06]">
+            <p className="text-body-small text-subdued mb-2">Didn&apos;t work for your bank? Tell us which one. Only the bank&apos;s name is sent.</p>
+            {reported ? (
+              <p className="text-body-small text-black">Thanks, we&apos;ll look at {bank} statements.</p>
+            ) : (
+              <div className="flex gap-2">
+                <select
+                  value={bank}
+                  onChange={(e) => setBank(e.target.value)}
+                  className="flex-1 bg-white ring-1 ring-inset ring-black/[0.12] rounded-xl h-10 px-3 text-body-small text-black outline-none"
+                >
+                  <option value="">Choose your bank</option>
+                  {BANKS.map((b) => <option key={b}>{b}</option>)}
+                </select>
+                <button
+                  type="button"
+                  disabled={!bank}
+                  onClick={() => { ph()?.capture('statement_bank_problem', { tool: 'statement', bank }); setReported(true) }}
+                  className="text-body-small-bold text-white bg-black rounded-full px-4 disabled:opacity-30"
+                >
+                  Send
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </Card>
     </div>
   )
 
   return (
     // ph-no-capture: analytics never record clicks or text in here
-    <div className="ph-no-capture space-y-3 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-10 lg:items-start">
-      <div className="lg:col-span-4">
-        <Card className="p-5">
-          <h2 className="font-sans font-bold text-[20px] text-black mb-5">Your statements</h2>
-          {upload}
-        </Card>
+    <div className="ph-no-capture">
+      {/* Hero */}
+      <div className="flex items-start justify-between gap-6 pt-4 lg:pt-6">
+        <div className="flex flex-col gap-4 max-w-[760px]">
+          <p className="font-[family-name:var(--font-wide)] font-bold text-black text-[32px] leading-[1.1] lg:text-[56px] lg:leading-[1.12]">
+            $%&amp;# worthless subscriptions
+          </p>
+          <p className="font-[family-name:var(--font-ui)] text-[15px] leading-[1.4] text-black max-w-[560px]">
+            See where your money goes, what you pay every month and what you could cut.
+          </p>
+        </div>
+        <div className="hidden sm:block">
+          <Badge />
+        </div>
       </div>
 
-      <div className="space-y-3 lg:space-y-10 lg:col-span-8">
-        {!a ? (
-          <Card className="p-5">
-            <h2 className="font-sans font-bold text-[20px] text-black mb-4">What it finds</h2>
-            <ul className="space-y-3 font-sans text-[15px] text-black">
-              <li><strong>Every subscription</strong>, including ones you&apos;d forgotten, with what each costs a year.</li>
-              <li><strong>Bills that went up</strong>: broadband, mobile, energy and insurance price rises.</li>
-              <li><strong>Money sitting idle</strong> in your current account that could be earning interest.</li>
-              <li><strong>Where your money goes</strong>, month by month, and any bank fees you&apos;re paying.</li>
-            </ul>
-            <p className="text-[15px] font-sans text-subdued mt-4">Works with PDF or CSV statements from any UK bank. Free, no sign-up.</p>
-          </Card>
-        ) : (
-          <>
-            <Card className="p-5">
-              <h2 className="font-sans font-bold text-[20px] text-black mb-4">{isDemo ? 'Example' : 'Results'}</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 mb-5">
-                <Stat label="Regular payments a year" value={money(regularYearly)} />
-                <Stat label="Subscriptions a year" value={money(subsYearly)} />
-                <Stat label="You could save a year" value={money(couldSave)} />
-                <Stat label="Spending a month" value={money(a.spending.reduce((s, c) => s + c.monthly, 0))} />
-              </div>
-              <p className="text-[18px] font-sans text-black leading-relaxed">
-                From {fmtDate(a.from)} to {fmtDate(a.to)} we found <strong>{a.regular.length} regular payments</strong> costing{' '}
-                <strong>{money(regularYearly)} a year</strong>, including <strong>{subs.length} subscriptions</strong>.
-                {rises.length > 0 && <> <strong>{rises.length}</strong> went up in price.</>}
-                {removed.size === 0 && subs.length > 0 && <> Tap <strong>Remove?</strong> on anything you don&apos;t use to see what you&apos;d save.</>}
-                {removeYearly > 0 && <> Removing the ones you&apos;ve marked saves <strong>{money(removeYearly)} a year</strong>.</>}
-              </p>
-            </Card>
+      {/* Upload */}
+      <div
+        onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files) }}
+        className={`relative mx-auto mt-10 lg:mt-12 max-w-[805px] h-[320px] lg:h-[360px] rounded-2xl p-3 transition-transform ${dragging ? 'scale-[1.01]' : ''}`}
+      >
+        <div
+          className={`absolute inset-0 rounded-2xl border-[3px] border-dashed border-[#144dc9] transition-opacity ${dragging ? 'opacity-50' : 'opacity-[0.12]'}`}
+          aria-hidden
+        />
+        <div className="relative h-full rounded overflow-hidden">
+          <Image src="/statement/upload-gradient.png" alt="" fill sizes="805px" className="object-cover opacity-30 pointer-events-none" priority />
+          <div className="relative h-full flex flex-col items-center text-center px-4 py-8 lg:pt-[34px] lg:pb-5">
+            <h2 className="text-subtitle-sm lg:text-subtitle text-black">Upload statements</h2>
+            <div className="flex-1" />
+            <p className="font-[family-name:var(--font-fraktion)] font-bold text-[15px] lg:text-[17px] text-black">
+              {busy ? 'Reading…' : 'Drop files here'}
+            </p>
+            <p className="font-[family-name:var(--font-fraktion)] text-[15px] lg:text-[17px] text-black mt-1">PDF or CSV. 2-3 works best :)</p>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="mt-5 lg:mt-6 bg-black text-background rounded-full px-4 py-2 font-[family-name:var(--font-wide)] font-bold text-[16px] hover:opacity-80 transition-opacity"
+            >
+              Upload
+            </button>
+            <input
+              ref={inputRef}
+              type="file"
+              accept=".pdf,.csv,.txt,application/pdf,text/csv"
+              multiple
+              className="hidden"
+              onChange={(e) => { if (e.target.files?.length) addFiles(e.target.files); e.target.value = '' }}
+            />
+          </div>
+        </div>
+      </div>
 
-            {subs.length > 0 && (
-              <Card className="p-5">
-                <h2 className="font-sans font-bold text-[20px] text-black mb-1">Subscriptions</h2>
-                <p className="text-[13px] font-sans text-subdued mb-3">{money(subsYearly)} a year. Mark the ones you don&apos;t use.</p>
-                {subs.map((p) => <PaymentRow key={p.key} p={p} removed={removed.has(p.key)} onToggle={() => toggle(p)} />)}
-              </Card>
-            )}
-
-            {bills.length > 0 && (
-              <Card className="p-5">
-                <h2 className="font-sans font-bold text-[20px] text-black mb-1">Bills</h2>
-                <p className="text-[13px] font-sans text-subdued mb-3">
-                  {money(bills.reduce((s, p) => s + p.yearlyCost, 0))} a year. Bills that go up are often cheaper elsewhere.
-                </p>
-                {bills.map((p) => <PaymentRow key={p.key} p={p} />)}
-                {billTips.length > 0 && (
-                  <ul className="mt-4 pt-4 border-t border-black/[0.08] space-y-2">
-                    {billTips.map((c) => (
-                      <li key={c} className="text-[14px] font-sans text-black">
-                        <strong>{CATEGORY[c].label}:</strong> {CATEGORY[c].tip}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Card>
-            )}
-
-            {others.length > 0 && (
-              <Card className="p-5">
-                <h2 className="font-sans font-bold text-[20px] text-black mb-1">Other regular payments</h2>
-                <p className="text-[13px] font-sans text-subdued mb-3">Direct debits, standing orders and repeat payments we couldn&apos;t put in a group.</p>
-                {others.map((p) => <PaymentRow key={p.key} p={p} removed={removed.has(p.key)} onToggle={() => toggle(p)} />)}
-              </Card>
-            )}
-
-            {idle > 0 && (
-              <Card className="p-5">
-                <h2 className="font-sans font-bold text-[20px] text-black mb-3">Money sitting idle</h2>
-                <p className="text-[15px] font-sans text-black leading-relaxed">
-                  At least <strong>{money(idle)}</strong> stayed in your account the whole time. In an easy-access savings account at{' '}
-                  {savingsRate}% it would earn about <strong>{money(idleInterest)} a year</strong>. You can change the rate under your
-                  statements.
-                </p>
-              </Card>
-            )}
-
-            <Card className="p-5">
-              <h2 className="font-sans font-bold text-[20px] text-black mb-3">Where your money goes</h2>
-              <p className="text-[13px] font-sans text-subdued mb-4">Average a month</p>
-              <div className="space-y-2.5">
-                {a.spending.map((s) => (
-                  <div key={s.category} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3">
-                    <span className="text-[13px] font-sans text-black truncate">{s.label}</span>
-                    <div className="h-2.5 rounded-full bg-black/[0.06] overflow-hidden">
-                      <div className="h-full rounded-full bg-irn" style={{ width: `${(s.monthly / maxSpend) * 100}%` }} />
-                    </div>
-                    <span className="text-[13px] font-sans text-black tabular-nums">{money(s.monthly)}</span>
-                  </div>
-                ))}
-              </div>
-              {a.fees > 0 && (
-                <p className="text-[14px] font-sans text-black mt-4 pt-4 border-t border-black/[0.08]">
-                  <strong>Bank fees and interest: {pence(a.fees)}</strong> over this period. {CATEGORY.fees.tip}
-                </p>
-              )}
-            </Card>
-
-            <Card className="p-5">
-              <h2 className="font-sans font-bold text-[20px] text-black mb-3">Check we read it right</h2>
-              <p className="text-[15px] font-sans text-black leading-relaxed">
-                We read <strong>{a.transactionCount} transactions</strong>: {pence(a.moneyIn)} in and {pence(a.moneyOut)} out.{' '}
-                {balanceOk === true && <>Every running balance on the statement matches, so nothing was missed. ✓</>}
-                {balanceOk === false && (
-                  <span className="text-irn">
-                    Only {matched} of {checked} running balances matched, so some rows may be wrong. Check the list below.
-                  </span>
-                )}
-                {balanceOk === null && <>This statement has no running balance, so check the totals against it.</>}
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowTransactions((v) => !v)}
-                className="mt-3 text-[13px] font-sans font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
-              >
-                {showTransactions ? 'Hide transactions' : 'Show transactions'}
-              </button>
-              {showTransactions && (
-                <div className="overflow-x-auto -mx-1 mt-4 max-h-[480px] overflow-y-auto">
-                  <table className="w-full text-sm font-sans border-collapse">
-                    <thead>
-                      <tr className="bg-black/[0.06] sticky top-0">
-                        {['Date', 'Description', 'Amount'].map((h) => (
-                          <th key={h} className={`text-xs font-bold text-black px-3 py-3 ${h === 'Amount' ? 'text-right' : 'text-left'}`}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {transactions.map((t, i) => (
-                        <tr key={i} className={i % 2 === 1 ? 'bg-black/[0.06]' : ''}>
-                          <td className="px-3 py-2 text-black whitespace-nowrap">{fmtDate(t.date)}</td>
-                          <td className="px-3 py-2 text-black">{t.description}</td>
-                          <td className={`px-3 py-2 text-right tabular-nums whitespace-nowrap ${t.amount > 0 ? 'text-black font-bold' : 'text-black'}`}>
-                            {t.amount > 0 ? '+' : ''}{pence(t.amount)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              {!isDemo && (
-                <div className="mt-5 pt-4 border-t border-black/[0.08]">
-                  <p className="text-[13px] font-sans text-subdued mb-2">Didn&apos;t work for your bank? Tell us which one. Only the bank&apos;s name is sent.</p>
-                  {reported ? (
-                    <p className="text-[13px] font-sans text-black">Thanks, we&apos;ll look at {bank} statements.</p>
-                  ) : (
-                    <div className="flex gap-2">
-                      <select
-                        value={bank}
-                        onChange={(e) => setBank(e.target.value)}
-                        className="flex-1 bg-white ring-1 ring-inset ring-black/[0.12] rounded-xl h-10 px-3 text-sm font-sans text-black outline-none"
-                      >
-                        <option value="">Choose your bank</option>
-                        {BANKS.map((b) => <option key={b}>{b}</option>)}
-                      </select>
-                      <button
-                        type="button"
-                        disabled={!bank}
-                        onClick={() => { ph()?.capture('statement_bank_problem', { tool: 'statement', bank }); setReported(true) }}
-                        className="text-[13px] font-sans font-bold text-white bg-black rounded-full px-4 disabled:opacity-30"
-                      >
-                        Send
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </Card>
-          </>
+      {/* Loaded files, errors and the example link */}
+      <div className="max-w-[805px] mx-auto mt-4 space-y-3 text-center">
+        {files.length > 0 && (
+          <ul className="space-y-1">
+            {files.map((f) => (
+              <li key={f.name} className="text-body-small text-black">
+                {f.name} <span className="text-subdued">· {f.transactions.length} rows</span>
+              </li>
+            ))}
+          </ul>
         )}
-
-        <Card className="p-5">
-          <h2 className="font-sans font-bold text-[20px] text-black mb-3">FAQs</h2>
-          <FAQ faqs={faqs} />
-        </Card>
-        <HowItWorks items={howItWorks} />
+        {error && <p className="text-body-small text-irn">{error}</p>}
+        <div className="flex justify-center gap-4">
+          {(!files.length || isDemo) && (
+            <button type="button" onClick={loadDemo} className="text-body-small text-black underline hover:text-irn">
+              {isDemo ? 'Showing an example' : 'Or try an example'}
+            </button>
+          )}
+          {files.length > 0 && (
+            <button type="button" onClick={reset} className="text-body-small text-black underline hover:text-irn">
+              Start again
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Promises strip, full width */}
+      <div className="-mx-4 lg:-mx-10 mt-10 lg:mt-14 bg-black/[0.02] px-4 lg:px-[172px] py-5 lg:py-[27px] flex items-center justify-between gap-3">
+        {['Free', 'Account details private', 'No files kept'].map((t, i) => (
+          <span key={t} className="contents">
+            {i > 0 && <span className="font-[family-name:var(--font-wide)] font-bold text-[24px] lg:text-[32px] leading-none text-black translate-y-1" aria-hidden>*</span>}
+            <span className="font-[family-name:var(--font-wide)] font-bold text-[11px] lg:text-[15px] text-black text-center">{t}</span>
+          </span>
+        ))}
+      </div>
+
+      {results && <div className="mt-10 lg:mt-14">{results}</div>}
+
+      {/* How it works */}
+      <section className="mt-12 lg:mt-16">
+        <SectionHeading>How it works</SectionHeading>
+        <ol className="mt-6 lg:mt-8 space-y-12 lg:space-y-24">
+          {howItWorks.slice(0, 3).map((step, i) => (
+            <li key={step.question} className={`max-w-[560px] ${i === 1 ? 'lg:ml-[calc(50%-54px)]' : ''}`}>
+              <p className="font-[family-name:var(--font-fraktion)] text-[56px] lg:text-[75px] leading-none text-black">{String(i + 1).padStart(2, '0')}</p>
+              <p className="text-card-title text-black mt-4">{step.question}</p>
+              <p className="text-body-small text-black mt-2">{step.answer}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Why */}
+      <section className="mt-16 lg:mt-24">
+        <SectionHeading>Why have we built this?</SectionHeading>
+      </section>
+
+      {/* FAQs */}
+      <section className="mt-16 lg:mt-24">
+        <SectionHeading>FAQs</SectionHeading>
+        <div className="mt-4 lg:mt-6">
+          {faqs.map((faq, i) => (
+            <Accordion
+              key={i}
+              id={`statement-faq-${i}`}
+              question={faq.question}
+              answer={faq.answer}
+              open={openFaq === i}
+              onToggle={() => setOpenFaq(openFaq === i ? null : i)}
+            />
+          ))}
+        </div>
+      </section>
     </div>
   )
 }

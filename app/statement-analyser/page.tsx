@@ -58,6 +58,7 @@ export default function StatementAnalyserPage() {
     <SiteShell
       title="Bank Statement Analyser"
       currentHref={PATH}
+      hideTitle
       schemas={[buildAppSchema(`${SITE_URL}${PATH}`, DESCRIPTION, 'GBP', 'Bank Statement Analyser'), buildFaqSchema(faqs)]}
     >
       <StatementAnalyser faqs={faqs} howItWorks={HOW_IT_WORKS.statement} />

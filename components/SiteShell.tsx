@@ -14,6 +14,7 @@ export default function SiteShell({
   showTools = true,
   headingInPage = false,
   reviewed,
+  hideTitle = false,
   children,
 }: {
   title: string
@@ -24,6 +25,8 @@ export default function SiteShell({
   headingInPage?: boolean
   /** e.g. "Rules checked against GOV.UK on 14 October 2026" */
   reviewed?: string
+  /** The page draws its own hero (statement analyser), so the title row is kept only for search engines */
+  hideTitle?: boolean
   children: React.ReactNode
 }) {
   const navHref = navHrefFor(currentHref)
@@ -59,6 +62,9 @@ export default function SiteShell({
             Spacing from Figma. Mobile: nav, 8px, title, 24px, cards. Desktop: nav, 16px, title, 40px, cards.
             (The list's 16px / 40px gaps, less the header's negative margin, plus the title's bottom padding.)
           */}
+          {hideTitle ? (
+            <h1 className="sr-only">{title}</h1>
+          ) : (
           <div className="pb-2 lg:pb-0">
             {showTools ? (
               <>
@@ -71,6 +77,7 @@ export default function SiteShell({
               <h1 className="text-subtitle-sm lg:text-subtitle text-black">{title}</h1>
             )}
           </div>
+          )}
 
           {children}
 
