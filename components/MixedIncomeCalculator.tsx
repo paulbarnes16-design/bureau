@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import Stat from './Stat'
 import ToolScaffold from './ToolScaffold'
-import type { RelatedLink } from './PageExtras'
+import type { RelatedLink } from './ui'
 import { useToolState } from './useToolState'
-import { CurrencyInput, FieldLabel, InputTabs, SegmentedControl } from './InputPanel'
+import { CurrencyInput, FieldHint, DataTable, FieldTitle, InputTabs, SecondaryButton, TabBar, ValueRow } from './ui'
 import {
   calculateMixed,
   HIGHER_RATE_START,
@@ -30,12 +29,6 @@ const TAKE_OPTIONS: { value: TakeMode; label: string }[] = [
   { value: 'basic', label: 'Basic rate' },
   { value: 'taper', label: 'Under £100k' },
 ]
-
-const TAKE_HINTS: Record<TakeMode, string> = {
-  all: 'Take all of this year\'s profit out of the company',
-  basic: `Keep your total income under ${money(HIGHER_RATE_START)}, so nothing is taxed at the higher rate`,
-  taper: `Keep your total income under ${money(TAPER_START)}, so you keep your full personal allowance`,
-}
 
 const STRATEGIES = [
   { key: 'best', name: 'Best mix' },
@@ -72,44 +65,15 @@ function exportToCsv(results: Record<(typeof STRATEGIES)[number]['key'], Extract
 function CompareTable({ results, pension }: { results: Record<(typeof STRATEGIES)[number]['key'], Extraction>; pension: number }) {
   const rows = pension > 0 ? [...ROWS, { label: 'Into your pension', value: (e: Extraction) => e.pension }] : ROWS
   return (
-    <div className="overflow-x-auto -mx-1 outline-none">
-      <table className="w-full text-sm font-sans border-collapse table-fixed">
-        <colgroup>
-          <col className="w-[34%]" />
-          <col />
-          <col />
-          <col />
-        </colgroup>
-        <thead>
-          <tr className="bg-black/[0.06]">
-            <th className="text-left text-xs font-bold text-black px-3 py-3"><span className="sr-only">Item</span></th>
-            {STRATEGIES.map((s) => (
-              <th key={s.key} className="text-left text-xs font-bold text-black px-3 py-3">{s.name}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={row.label} className={i % 2 === 1 ? 'bg-black/[0.06]' : ''}>
-              <td className={`px-3 py-3 text-black ${row.bold ? 'font-bold' : ''}`}>{row.label}</td>
-              {STRATEGIES.map((s) => (
-                <td key={s.key} className={`px-3 py-3 text-black ${row.bold ? 'font-bold' : ''}`}>
-                  {Math.round(row.value(results[s.key])).toLocaleString('en-GB')}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="px-3 pt-3 pb-1">
-        <button
-          onClick={() => exportToCsv(results, pension)}
-          className="text-[13px] font-sans font-bold text-white bg-black rounded-full px-4 py-1.5 hover:opacity-70 transition-opacity"
-        >
-          Export to CSV
-        </button>
-      </div>
-    </div>
+    <DataTable
+      firstColumn="w-[34%]"
+      columns={[<span key="item" className="sr-only">Item</span>, ...STRATEGIES.map((s) => s.name)]}
+      rows={rows.map((row) => {
+        const cells = [row.label, ...STRATEGIES.map((s) => Math.round(row.value(results[s.key])).toLocaleString('en-GB'))]
+        return row.bold ? cells.map((c, i) => <strong key={i}>{c}</strong>) : cells
+      })}
+      footer={<SecondaryButton onClick={() => exportToCsv(results, pension)}>Export to CSV</SecondaryButton>}
+    />
   )
 }
 
@@ -133,7 +97,7 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
   const capped = inputs.take !== 'all'
 
   const fields = () => (
-    <div className="space-y-5">
+    <div className="contents">{/* spacing comes from the shared Inputs card */}
       <div className="-mt-1">
         <InputTabs
           options={[{ value: 'basic', label: 'Basic' }, { value: 'advanced', label: 'Advanced' }]}
@@ -144,18 +108,16 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
       {tab === 'basic' ? (
         <>
           <div>
-            <FieldLabel label="Salary from your PAYE job" />
+            <FieldTitle label="Salary from your PAYE job" />
             <CurrencyInput value={inputs.jobSalary} onChange={(v) => patch({ jobSalary: v })} symbol="£" step={1000} />
-            <p className="text-[11px] font-sans text-subdued mt-1.5">Before tax, for the 2026/27 tax year</p>
           </div>
           <div>
-            <FieldLabel label="Company profit before paying yourself" />
+            <FieldTitle label="Company profit before paying yourself" />
             <CurrencyInput value={inputs.profit} onChange={(v) => patch({ profit: v })} symbol="£" step={1000} />
-            <p className="text-[11px] font-sans text-subdued mt-1.5">Income minus business costs, for this year</p>
           </div>
           <div>
-            <FieldLabel label="How much to take out" />
-            <SegmentedControl
+            <FieldTitle label="How much to take out" />
+            <TabBar
               options={TAKE_OPTIONS}
               value={inputs.take}
               onChange={(v) => {
@@ -163,24 +125,21 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
                 ph()?.capture('take_mode_changed', { tool: 'mixed', take: v })
               }}
             />
-            <p className="text-[11px] font-sans text-subdued mt-1.5">{TAKE_HINTS[inputs.take]}</p>
           </div>
         </>
       ) : (
         <>
           <div>
-            <FieldLabel label="Company pension contribution" />
+            <FieldTitle label="Company pension contribution" />
             <CurrencyInput value={inputs.pension} onChange={(v) => patch({ pension: v })} symbol="£" step={1000} />
-            <p className={`text-[11px] font-sans mt-1.5 ${inputs.pension > PENSION_ANNUAL_ALLOWANCE ? 'text-irn' : 'text-subdued'}`}>
-              {inputs.pension > PENSION_ANNUAL_ALLOWANCE
-                ? `Over the ${money(PENSION_ANNUAL_ALLOWANCE)} annual allowance`
-                : 'Paid by your company into your pension, free of tax and NI'}
-            </p>
+            {/* Live warning only; the explanation is in the "?" */}
+            {inputs.pension > PENSION_ANNUAL_ALLOWANCE && (
+              <FieldHint warn>Over the {money(PENSION_ANNUAL_ALLOWANCE)} annual allowance</FieldHint>
+            )}
           </div>
           <div>
-            <FieldLabel label="Profits kept from earlier years" />
+            <FieldTitle label="Profits kept from earlier years" />
             <CurrencyInput value={inputs.retained} onChange={(v) => patch({ retained: v })} symbol="£" step={1000} />
-            <p className="text-[11px] font-sans text-subdued mt-1.5">After corporation tax. Can be paid out as dividends</p>
           </div>
         </>
       )}
@@ -222,12 +181,10 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
     const e = results[s.key]
     return {
       name: s.name,
-      keep: Math.round(e.keep),
+      // Three series to match the chart colours: kept (incl. left in company), pension, all tax
+      keep: Math.round(e.keep + e.leftInCompany),
       pension: Math.round(e.pension),
-      left: Math.round(e.leftInCompany),
-      corporationTax: Math.round(e.corporationTax),
-      ni: Math.round(e.employerNI + e.employeeNI),
-      personalTax: Math.round(e.incomeTax + e.dividendTax),
+      tax: Math.round(e.totalTax),
     }
   })
 
@@ -238,22 +195,22 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
       inputs={fields}
       mobileStats={
         <>
-          <Stat label="You keep" value={money(best.keep)} />
-          <Stat label="Best salary from your company" value={money(best.salary)} />
+          <ValueRow label="You keep" value={money(best.keep)} />
+          <ValueRow label="Best salary from your company" value={money(best.salary)} />
         </>
       }
       desktopStats={
         <>
-          <Stat label="You keep" value={money(best.keep)} />
-          <Stat label="Total tax and NI" value={money(best.totalTax)} />
-          <Stat label="Best salary from your company" value={money(best.salary)} />
-          <Stat label="Dividends" value={money(best.dividends)} />
+          <ValueRow label="You keep" value={money(best.keep)} />
+          <ValueRow label="Total tax and NI" value={money(best.totalTax)} />
+          <ValueRow label="Best salary from your company" value={money(best.salary)} />
+          <ValueRow label="Dividends" value={money(best.dividends)} />
           {inputs.pension > 0 ? (
-            <Stat label="Into your pension" value={money(best.pension)} />
+            <ValueRow label="Into your pension" value={money(best.pension)} />
           ) : (
-            <Stat label="Better off vs dividends only" value={money(Math.max(0, r.betterOff))} />
+            <ValueRow label="Better off vs dividends only" value={money(Math.max(0, r.betterOff))} />
           )}
-          <Stat label="Left in company" value={money(best.leftInCompany)} />
+          <ValueRow label="Left in company" value={money(best.leftInCompany)} />
         </>
       }
       summary={summary}
@@ -263,12 +220,9 @@ export default function MixedIncomeCalculator({ defaults, faqs, heading, howItWo
           xKey="name"
           tooltipPrefix=""
           series={[
-            { key: 'keep', name: 'You keep', fill: '#FF5E6C' },
-            ...(inputs.pension > 0 ? [{ key: 'pension', name: 'Pension', fill: 'rgba(255, 94, 108, 0.6)' }] : []),
-            ...(capped ? [{ key: 'left', name: 'Left in company', fill: 'rgba(255, 94, 108, 0.3)' }] : []),
-            { key: 'corporationTax', name: 'Corporation tax', fill: 'rgba(0, 0, 0, 0.7)' },
-            { key: 'ni', name: 'NI', fill: 'rgba(0, 0, 0, 0.4)' },
-            { key: 'personalTax', name: 'Income and dividend tax', fill: 'rgba(0, 0, 0, 0.18)' },
+            { key: 'keep', name: capped ? 'You keep and left in company' : 'You keep' },
+            ...(inputs.pension > 0 ? [{ key: 'pension', name: 'Pension' }] : []),
+            { key: 'tax', name: 'Tax and NI' },
           ]}
         />
       }

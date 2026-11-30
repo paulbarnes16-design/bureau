@@ -1,33 +1,32 @@
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from 'next/font/google'
 import localFont from 'next/font/local'
 import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 
-const mamoth = localFont({
-  src: '../fonts/Mamoth.otf',
-  variable: '--font-mamoth',
+// Pangram Pangram fonts, licensed for web use
+const monumentWide = localFont({ src: '../fonts/PPMonumentWide-Bold.woff2', weight: '700', variable: '--font-wide', display: 'swap' })
+const monumentNarrow = localFont({ src: '../fonts/PPMonumentNarrow-Bold.woff2', weight: '700', variable: '--font-narrow', display: 'swap' })
+const monumentNormal = localFont({
+  src: [
+    { path: '../fonts/PPMonumentNormal-Regular.woff2', weight: '400' },
+    { path: '../fonts/PPMonumentNormal-Bold.woff2', weight: '700' },
+  ],
+  variable: '--font-ui',
+  display: 'swap',
+})
+const fraktionMono = localFont({
+  src: [
+    { path: '../fonts/PPFraktionMono-Regular.woff2', weight: '400' },
+    { path: '../fonts/PPFraktionMono-Bold.woff2', weight: '700' },
+  ],
+  variable: '--font-fraktion',
   display: 'swap',
 })
 
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-pangram-sans',
-  display: 'swap',
-})
 
-const ibmPlexSansCondensed = IBM_Plex_Sans_Condensed({
-  subsets: ['latin'],
-  weight: ['700'],
-  variable: '--font-pangram-condensed',
-  display: 'swap',
-})
-
-
-export const viewport: Viewport = { themeColor: '#EDEDED' }
+export const viewport: Viewport = { themeColor: '#F7F6F5' }
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://bureau.money'),
@@ -82,9 +81,9 @@ export default function RootLayout({
   return (
     <html
       lang="en-GB"
-      className={`${mamoth.variable} ${ibmPlexSans.variable} ${ibmPlexSansCondensed.variable}`}
+      className={`${monumentWide.variable} ${monumentNarrow.variable} ${monumentNormal.variable} ${fraktionMono.variable}`}
     >
-      <body className="font-sans antialiased">
+      <body className="font-ui antialiased">
         {children}
         <Analytics />
         <SpeedInsights />

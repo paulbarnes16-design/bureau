@@ -1,12 +1,13 @@
 /** The calculators: tabs under the logo on desktop and the mobile menu. */
 export const MAIN_NAV = [
-  { href: '/', title: 'Compound Interest Calculator' },
-  { href: '/mortgage-calculator', title: 'Mortgage Calculator' },
-  { href: '/loan-calculator', title: 'Loan Calculator' },
-  { href: '/pension-calculator', title: 'Pension Calculator' },
-  { href: '/isa-calculator', title: 'ISA Calculator' },
-  { href: '/mixed-income-calculator', title: 'Mixed Income Calculator' },
-  { href: '/statement-analyser', title: 'Statement Analyser' },
+  // `name` is the short label in the nav menu; `heading` is the visible page title on desktop
+  { href: '/', title: 'Compound Interest Calculator', name: 'Compound interest', heading: 'Compound interest calculator' },
+  { href: '/mortgage-calculator', title: 'Mortgage Calculator', name: 'Mortgages', heading: 'Mortgage calculator' },
+  { href: '/loan-calculator', title: 'Loan Calculator', name: 'Loans', heading: 'Loan calculator' },
+  { href: '/pension-calculator', title: 'Pension Calculator', name: 'Pensions', heading: 'Pension calculator' },
+  { href: '/isa-calculator', title: 'ISA Calculator', name: 'ISAs', heading: 'ISA calculator' },
+  { href: '/mixed-income-calculator', title: 'Mixed Income Calculator', name: 'Mixed income', heading: 'Mixed income calculator' },
+  { href: '/statement-analyser', title: 'Statement Analyser', name: 'Statements', heading: 'Statement analyser' },
 ] as const
 
 /**

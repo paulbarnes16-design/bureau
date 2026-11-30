@@ -1,12 +1,15 @@
-export type Freq = 'weekly' | 'monthly' | 'yearly'
+/** Daily is only offered for compounding; payments and withdrawals are weekly, monthly or yearly. */
+export type Freq = 'daily' | 'weekly' | 'monthly' | 'yearly'
 
 export const FREQ_PER_YEAR: Record<Freq, number> = {
+  daily: 365,
   weekly: 52,
   monthly: 12,
   yearly: 1,
 }
 
 export const FREQ_LABELS: Record<Freq, string> = {
+  daily: 'Daily',
   weekly: 'Weekly',
   monthly: 'Monthly',
   yearly: 'Yearly',

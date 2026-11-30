@@ -1,5 +1,6 @@
 'use client'
 
+import ChartLegend from './ui/Legend'
 import { useMemo } from 'react'
 import {
   BarChart,
@@ -11,6 +12,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
+import { CHART_NAVY, CHART_PINK } from '@/lib/chart-colours'
 
 interface Row { year: number; balance: number; deposits: number; cumulativeDeposits: number; interestEarned: number }
 
@@ -23,7 +25,7 @@ interface TooltipProps {
 function CustomTooltip({ active, payload, label }: TooltipProps) {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white border border-black/10 rounded-xl p-3 shadow-md text-sm font-sans">
+    <div className="bg-elevated rounded-xl shadow-card p-3 text-body-small text-black">
       <p className="font-bold text-black mb-1.5">Year {label}</p>
       {payload.map((p) => (
         <div key={p.name} className="flex items-center justify-between gap-6">
@@ -68,19 +70,20 @@ export default function LineChart({ rows, inflation, labels }: {
   }, [rows])
 
   return (
-    <div className="w-full h-56 md:h-64">
+    <div className="w-full h-[284px]">
+      {/* Figma Data Vis: 242px graph + 16px gap + 26px legend */}
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }} barCategoryGap="20%">
           <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />
           <XAxis
             dataKey="year"
-            tick={{ fontSize: 11, fill: '#5E5E5E', fontFamily: 'var(--font-pangram-sans)' }}
+            tick={{ fontSize: 11, fill: '#000000', fontFamily: 'var(--font-ui)' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             tickFormatter={fmtY}
-            tick={{ fontSize: 11, fill: '#5E5E5E', fontFamily: 'var(--font-pangram-sans)' }}
+            tick={{ fontSize: 11, fill: 'rgba(0,0,0,0.7)', fontFamily: 'var(--font-ui)' }}
             axisLine={false}
             tickLine={false}
             width={40}
@@ -91,18 +94,11 @@ export default function LineChart({ rows, inflation, labels }: {
           <Legend
             wrapperStyle={{ paddingTop: 12 }}
             content={({ payload }) => (
-              <div style={{ display: 'flex', gap: 16, fontFamily: 'var(--font-pangram-sans)', fontSize: 12, color: '#000', paddingLeft: 40 }}>
-                {payload?.map((p) => (
-                  <div key={p.value} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: p.color, flexShrink: 0 }} />
-                    {p.value}
-                  </div>
-                ))}
-              </div>
+              <ChartLegend className="pl-10" items={(payload ?? []).map((p) => ({ label: String(p.value), color: String(p.color) }))} />
             )}
           />
-          <Bar dataKey="cumulativeDeposits" name={labels?.deposits ?? 'Total deposits'} stackId="a" fill="rgba(255, 94, 108, 0.3)" radius={[0, 0, 0, 0]} />
-          <Bar dataKey="cumulativeInterest" name={labels?.interest ?? (inflation ? 'Real interest earned' : 'Interest earned')} stackId="a" fill="#FF5E6C" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="cumulativeDeposits" name={labels?.deposits ?? 'Total deposits'} stackId="a" fill={CHART_NAVY} radius={[0, 0, 0, 0]} />
+          <Bar dataKey="cumulativeInterest" name={labels?.interest ?? (inflation ? 'Real interest earned' : 'Interest earned')} stackId="a" fill={CHART_PINK} radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

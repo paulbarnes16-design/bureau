@@ -1,7 +1,7 @@
 import { DEFAULT_INPUTS, CURRENCIES, type CalcInputs, type Freq } from './calculate'
 
-const FREQ_ENC: Record<Freq, string> = { weekly: 'w', monthly: 'm', yearly: 'y' }
-const FREQ_DEC: Record<string, Freq> = { w: 'weekly', m: 'monthly', y: 'yearly' }
+const FREQ_ENC: Record<Freq, string> = { daily: 'd', weekly: 'w', monthly: 'm', yearly: 'y' }
+const FREQ_DEC: Record<string, Freq> = { d: 'daily', w: 'weekly', m: 'monthly', y: 'yearly' }
 
 // Query keys owned by the calculator. Anything else (e.g. utm_* tracking tags) is left alone.
 const CALC_KEYS = ['i', 'r', 'cf', 'dy', 'dm', 'ap', 'apf', 'inf', 'ir', 'cur', 'mf', 'dg', 'das', 'wd', 'wf', 'tfa', 'tr']
