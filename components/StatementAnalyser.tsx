@@ -17,6 +17,8 @@ const bucket = (n: number) => (n < 50 ? '<50' : n < 200 ? '50-199' : n < 500 ? '
 const RESULTS = '/statement-analyser/results'
 /** Figma "Upload box": up to three files show before "View all" */
 const SHOWN = 3
+/** Figma desktop: 01 to 02 is 312px, 02 to 03 and 03 to "Why" are 212px (top to top) */
+const STEP_HEIGHT = ['lg:min-h-[312px]', 'lg:min-h-[212px]', 'lg:min-h-[212px]']
 
 /** Badge text that runs round the circle next to the hero */
 const BADGE = 'NO PERSONAL DATA STORED • NO SIGN UP • '
@@ -107,18 +109,19 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
 
   return (
     // ph-no-capture: analytics never record clicks or text in here
-    <div className="ph-no-capture">
+    // Figma: the hero frame starts right under the 83px nav, so 27px here rather than the shell's 40px
+    <div className="ph-no-capture lg:!mt-[27px]">
       {/* Hero */}
-      <div className="flex items-start justify-between gap-6 pt-4 lg:pt-6">
+      <div className="flex items-start lg:items-center justify-between gap-6 pt-4 lg:p-[10px] lg:pr-0">
         <div className="flex flex-col gap-4 max-w-[760px]">
-          <p className="font-[family-name:var(--font-wide)] font-bold text-black text-[32px] leading-[1.1] lg:text-[56px] lg:leading-[1.12]">
+          <p className="font-[family-name:var(--font-wide)] font-bold text-black text-[32px] leading-[1.1] lg:text-[56px] lg:leading-[79px]">
             $%&amp;# worthless subscriptions
           </p>
-          <p className="font-[family-name:var(--font-ui)] text-[15px] leading-[1.4] text-black max-w-[560px]">
+          <p className="font-[family-name:var(--font-ui)] text-[15px] leading-[1.4] lg:leading-[22px] text-black max-w-[560px]">
             See where your money goes, what you pay every month and what you could cut.
           </p>
         </div>
-        <div className="hidden sm:block lg:mr-[96px]">
+        <div className="hidden sm:block lg:mr-[98px]">
           <Badge />
         </div>
       </div>
@@ -128,7 +131,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files) }}
-        className={`relative mx-auto mt-6 max-w-[805px] min-h-[320px] lg:min-h-[360px] rounded-2xl border-[3px] border-dashed p-[5px] flex transition-colors ${
+        className={`relative mx-auto mt-6 lg:mt-[25px] max-w-[805px] min-h-[320px] lg:min-h-[360px] rounded-2xl border-[3px] border-dashed p-[5px] flex transition-colors ${
           dragging ? 'border-[rgba(0,81,255,0.7)]' : 'border-[rgba(0,81,255,0.3)]'
         }`}
       >
@@ -176,7 +179,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
 
       {error && <p className="max-w-[805px] mx-auto mt-3 text-center text-body-small text-irn">{error}</p>}
 
-      <div className="mt-6 flex flex-col items-center gap-3">
+      <div className="relative mt-6 lg:mt-[25px] flex flex-col items-center gap-3 lg:gap-0">
         <PrimaryButton
           onClick={() => { if (own.length && !busy) router.push(RESULTS) }}
           className={`!w-[154px] ${own.length && !busy ? '' : '!opacity-30 cursor-not-allowed'}`}
@@ -184,12 +187,12 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
           Lets go
         </PrimaryButton>
         {own.length === 0 && (
-          <button type="button" onClick={loadDemo} className="text-body-small text-black underline hover:text-irn">Or try an example</button>
+          <button type="button" onClick={loadDemo} className="text-body-small text-black underline hover:text-irn lg:absolute lg:top-[calc(100%+4px)]">Or try an example</button>
         )}
       </div>
 
       {/* Banner, full width */}
-      <div className="-mx-4 lg:-mx-10 mt-6 bg-black/[0.02] px-4 lg:px-[160px] py-5 lg:py-[27px] flex flex-wrap lg:flex-nowrap items-center justify-center lg:justify-between gap-x-6 gap-y-2">
+      <div className="-mx-4 lg:-mx-10 mt-6 lg:mt-[28px] lg:h-[82px] bg-black/[0.02] px-4 lg:px-[160px] py-5 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-center lg:justify-between gap-x-6 gap-y-2">
         {['Free to use', 'We can\u2019t read your statements', 'Account details private', 'No files kept'].map((t, i) => (
           <span key={t} className="contents">
             {i > 0 && <span className="font-[family-name:var(--font-wide)] font-bold text-[24px] lg:text-[32px] leading-none text-black translate-y-1 hidden lg:block" aria-hidden>*</span>}
@@ -199,11 +202,11 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
       </div>
 
       {/* How it works */}
-      <section className="mt-12 lg:mt-16">
+      <section className="mt-12 lg:mt-[163px]">
         <SectionHeading>How it works</SectionHeading>
-        <ol className="mt-6 lg:mt-8 space-y-12 lg:space-y-24">
+        <ol className="mt-6 lg:mt-[27px] space-y-12 lg:space-y-0">
           {howItWorks.slice(0, 3).map((step, i) => (
-            <li key={step.question} className={`max-w-[560px] ${i === 1 ? 'lg:ml-[calc(50%-54px)]' : ''}`}>
+            <li key={step.question} className={`max-w-[560px] lg:max-w-[720px] ${STEP_HEIGHT[i]} ${i === 1 ? 'lg:ml-[calc(50%-54px)]' : ''}`}>
               <p className="font-[family-name:var(--font-fraktion)] text-[56px] lg:text-[75px] leading-none text-black">{String(i + 1).padStart(2, '0')}</p>
               <p className="text-card-title text-black mt-4">{step.question}</p>
               <p className="text-body-small text-black mt-2">{step.answer}</p>
@@ -213,14 +216,14 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
       </section>
 
       {/* Why */}
-      <section className="mt-16 lg:mt-24">
+      <section className="mt-16 lg:mt-0">
         <SectionHeading>Why have we built this?</SectionHeading>
       </section>
 
       {/* FAQs */}
-      <section className="mt-16 lg:mt-24">
+      <section className="mt-16 lg:mt-[214px]">
         <SectionHeading>FAQs</SectionHeading>
-        <div className="mt-4 lg:mt-6">
+        <div className="mt-4 lg:mt-[50px] flex flex-col lg:gap-5">
           {faqs.map((faq, i) => (
             <Accordion
               key={i}
