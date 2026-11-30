@@ -75,6 +75,9 @@ function PaymentRow({ p, removed, onToggle }: { p: RegularPayment; removed?: boo
   )
 }
 
+const MONO = 'font-[family-name:var(--font-fraktion)] text-[15px] lg:text-[17px]'
+const PILL = 'bg-black text-background rounded-full px-4 py-2 font-[family-name:var(--font-wide)] font-bold text-[16px] hover:opacity-80 transition-opacity'
+
 /** Badge text that runs round the circle next to the hero */
 const BADGE = 'NO PERSONAL DATA STORED • NO SIGN UP • '
 
@@ -116,6 +119,9 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
   const [reported, setReported] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const resultsRef = useRef<HTMLDivElement>(null)
+  // Bring the results into view once they've rendered
+  const scrollToResults = () => setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
 
   const transactions = useMemo(() => combine(files.map((f) => f.transactions)), [files])
   const a = useMemo(() => (transactions.length ? analyse(transactions) : null), [transactions])
@@ -147,6 +153,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
     setRemoved(new Set())
     setBusy(false)
     if (errors.length) setError(errors.join(' '))
+    if (loaded.length > (isDemo ? 0 : files.length)) scrollToResults()
     if (loaded.length) {
       const txs = combine(loaded.map((f) => f.transactions))
       const chk = loaded.reduce((s, f) => s + f.checked, 0)
@@ -167,6 +174,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
     setIsDemo(true)
     setRemoved(new Set())
     setError(null)
+    scrollToResults()
     ph()?.capture('statement_analysed', { tool: 'statement', source: 'demo' })
   }
 
@@ -401,20 +409,53 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
         />
         <div className="relative h-full rounded overflow-hidden">
           <Image src="/statement/upload-gradient.png" alt="" fill sizes="805px" className="object-cover opacity-30 pointer-events-none" priority />
-          <div className="relative h-full flex flex-col items-center text-center px-4 py-8 lg:pt-[34px] lg:pb-5">
-            <h2 className="text-subtitle-sm lg:text-subtitle text-black">Upload statements</h2>
-            <div className="flex-1" />
-            <p className="font-[family-name:var(--font-fraktion)] font-bold text-[15px] lg:text-[17px] text-black">
-              {busy ? 'Reading…' : 'Drop files here'}
-            </p>
-            <p className="font-[family-name:var(--font-fraktion)] text-[15px] lg:text-[17px] text-black mt-1">PDF or CSV. 2-3 works best :)</p>
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="mt-5 lg:mt-6 bg-black text-background rounded-full px-4 py-2 font-[family-name:var(--font-wide)] font-bold text-[16px] hover:opacity-80 transition-opacity"
-            >
-              Upload
-            </button>
+          <div className="relative h-full flex flex-col items-center text-center px-4 py-8 lg:pt-[34px] lg:pb-5" aria-live="polite">
+            <h2 className="text-subtitle-sm lg:text-subtitle text-black">
+              {busy ? 'Reading your statements' : files.length ? (isDemo ? 'Example statement' : 'Statements read') : 'Upload statements'}
+            </h2>
+            <div className="flex-1 flex flex-col items-center justify-center w-full min-h-0">
+              {busy ? (
+                <>
+                  <span className="size-8 rounded-full border-[3px] border-black/15 border-t-black animate-spin" aria-hidden />
+                  <p className={`${MONO} text-black mt-4`}>This stays on your device</p>
+                </>
+              ) : files.length > 0 ? (
+                <ul className="w-full max-w-[460px] space-y-2 overflow-y-auto">
+                  {files.map((f) => (
+                    <li key={f.name} className="flex items-center gap-3 bg-elevated/80 rounded-lg px-3 py-2 text-left">
+                      <span className="flex-shrink-0 size-5 rounded-full bg-black text-background grid place-items-center text-[11px]" aria-hidden>✓</span>
+                      <span className="flex-1 min-w-0 text-body-small-bold text-black truncate">{f.name}</span>
+                      <span className="flex-shrink-0 text-marginal text-subdued">{f.transactions.length} transactions</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : error ? (
+                <p className="text-body-small text-irn max-w-[460px]">{error}</p>
+              ) : null}
+            </div>
+            {!busy && files.length > 0 ? (
+              <>
+                {a && (
+                  <p className={`${MONO} text-black`}>
+                    Found {a.regular.length} regular payments · {money(a.regular.reduce((t, p) => t + p.yearlyCost, 0))} a year
+                  </p>
+                )}
+                {error && <p className="text-body-small text-irn mt-1">{error}</p>}
+                <div className="mt-5 lg:mt-6 flex items-center gap-4">
+                  <button type="button" onClick={scrollToResults} className={PILL}>See results ↓</button>
+                  <button type="button" onClick={() => inputRef.current?.click()} className="text-body-small text-black underline hover:text-irn">
+                    {isDemo ? 'Use my own' : 'Add more'}
+                  </button>
+                  <button type="button" onClick={reset} className="text-body-small text-black underline hover:text-irn">Start again</button>
+                </div>
+              </>
+            ) : !busy ? (
+              <>
+                <p className={`${MONO} font-bold text-black`}>{error ? 'Try another file' : 'Drop files here'}</p>
+                <p className={`${MONO} text-black mt-1`}>PDF or CSV. 2-3 works best :)</p>
+                <button type="button" onClick={() => inputRef.current?.click()} className={`mt-5 lg:mt-6 ${PILL}`}>Upload</button>
+              </>
+            ) : null}
             <input
               ref={inputRef}
               type="file"
@@ -427,31 +468,11 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
         </div>
       </div>
 
-      {/* Loaded files, errors and the example link */}
-      <div className="max-w-[805px] mx-auto mt-4 space-y-3 text-center">
-        {files.length > 0 && (
-          <ul className="space-y-1">
-            {files.map((f) => (
-              <li key={f.name} className="text-body-small text-black">
-                {f.name} <span className="text-subdued">· {f.transactions.length} rows</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {error && <p className="text-body-small text-irn">{error}</p>}
-        <div className="flex justify-center gap-4">
-          {(!files.length || isDemo) && (
-            <button type="button" onClick={loadDemo} className="text-body-small text-black underline hover:text-irn">
-              {isDemo ? 'Showing an example' : 'Or try an example'}
-            </button>
-          )}
-          {files.length > 0 && (
-            <button type="button" onClick={reset} className="text-body-small text-black underline hover:text-irn">
-              Start again
-            </button>
-          )}
+      {!files.length && !busy && (
+        <div className="mt-4 text-center">
+          <button type="button" onClick={loadDemo} className="text-body-small text-black underline hover:text-irn">Or try an example</button>
         </div>
-      </div>
+      )}
 
       {/* Promises strip, full width */}
       <div className="-mx-4 lg:-mx-10 mt-10 lg:mt-14 bg-black/[0.02] px-4 lg:px-[172px] py-5 lg:py-[27px] flex items-center justify-between gap-3">
@@ -463,7 +484,7 @@ export default function StatementAnalyser({ faqs, howItWorks }: { faqs: FaqItem[
         ))}
       </div>
 
-      {results && <div className="mt-10 lg:mt-14">{results}</div>}
+      {results && <div ref={resultsRef} className="mt-10 lg:mt-14 scroll-mt-6">{results}</div>}
 
       {/* How it works */}
       <section className="mt-12 lg:mt-16">
