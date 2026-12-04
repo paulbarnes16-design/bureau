@@ -172,6 +172,34 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
 
   const interestHead = real ? 'Real interest earned' : 'Interest earned'
 
+  const allTimeRow = <ValueRow label={real ? 'Real all time rate of return' : 'All time rate of return'} value={`${allTimeReturn.toFixed(2)}%`} />
+  const compoundedRow = <ValueRow label={real ? 'Real compounded rate of return' : 'Compounded rate of return'} value={`${compoundedRate.toFixed(2)}%`} />
+  const contributionsRow = <ValueRow label="Total contributions" value={contributions} />
+  const doublingRow = <ValueRow label="Time to double" value={doubling} copyValue={isFinite(timeToDouble) ? doubling : null} />
+
+  // Mobile: three swipeable pages, as before the component library rebuild
+  const mobilePages = [
+    { values: <>{futureValue}{interestEarned}</>, summary },
+    {
+      values: <>{allTimeRow}{compoundedRow}</>,
+      summary: (
+        <>
+          Over <strong>{inputs.durationYears} year{inputs.durationYears !== 1 ? 's' : ''}</strong> your total return was{' '}
+          <strong>{allTimeReturn.toFixed(1)}%</strong>, compounding at <strong>{compoundedRate.toFixed(2)}%</strong> per year.
+        </>
+      ),
+    },
+    {
+      values: <>{doublingRow}{contributionsRow}</>,
+      summary: (
+        <>
+          Your money doubles every <strong>{isFinite(timeToDouble) ? `${timeToDouble.toFixed(1)} years` : '—'}</strong>. You put in{' '}
+          <strong>{contributions}</strong> of your own money.
+        </>
+      ),
+    },
+  ]
+
   return (
     <ToolScaffold
       tool="compound"
@@ -180,14 +208,15 @@ export default function Calculator({ defaultInputs, faqs, heading, howItWorks, r
       tag={real ? 'Inflation adjusted' : undefined}
       inputs={() => <InputPanel values={inputs} onChange={patch} />}
       mobileStats={<>{futureValue}{interestEarned}</>}
+      mobilePages={mobilePages}
       desktopStats={
         <>
           {futureValue}
-          <ValueRow label={real ? 'Real all time rate of return' : 'All time rate of return'} value={`${allTimeReturn.toFixed(2)}%`} />
+          {allTimeRow}
           {interestEarned}
-          <ValueRow label={real ? 'Real compounded rate of return' : 'Compounded rate of return'} value={`${compoundedRate.toFixed(2)}%`} />
-          <ValueRow label="Total contributions" value={contributions} />
-          <ValueRow label="Time to double" value={doubling} copyValue={isFinite(timeToDouble) ? doubling : null} />
+          {compoundedRow}
+          {contributionsRow}
+          {doublingRow}
         </>
       }
       summary={summary}

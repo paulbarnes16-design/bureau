@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { DataVis, FAQs, Inputs, InputsSheet, ResultsSummary, type RelatedLink } from './ui'
+import type { MobilePage } from './ui/ResultsSummary'
 import type { FaqItem } from '@/lib/schemas'
 
 const ph = () => (window as { posthog?: { capture: (e: string, p?: object) => void } }).posthog
@@ -15,6 +16,7 @@ export default function ToolScaffold({
   hasInput,
   inputs,
   mobileStats,
+  mobilePages,
   desktopStats,
   summary,
   chart,
@@ -31,6 +33,8 @@ export default function ToolScaffold({
   /** Input fields; `bare` is true inside the mobile sheet */
   inputs: (bare: boolean) => React.ReactNode
   mobileStats: React.ReactNode
+  /** Mobile results in swipeable pages (compound interest only) */
+  mobilePages?: MobilePage[]
   desktopStats: React.ReactNode
   summary: React.ReactNode
   chart: React.ReactNode
@@ -65,6 +69,7 @@ export default function ToolScaffold({
             titleAs={heading ? 'h1' : 'h2'}
             tag={tag}
             mobileValues={mobileStats}
+            mobilePages={mobilePages}
             desktopValues={desktopStats}
             summary={summary}
             onCalculate={openSheet}

@@ -26,7 +26,8 @@ const fraktionMono = localFont({
 })
 
 
-export const viewport: Viewport = { themeColor: '#F7F6F5' }
+// maximumScale stops iPhones zooming in when an input is tapped
+export const viewport: Viewport = { themeColor: '#F7F6F5', width: 'device-width', initialScale: 1, maximumScale: 1 }
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://bureau.money'),
