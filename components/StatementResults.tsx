@@ -211,8 +211,8 @@ export default function StatementResults() {
   const subs = a.regular.filter((p) => (p.kind === 'subscription' || p.kind === 'bill') && p.category !== 'housing')
   const monthly = subs.reduce((s, p) => s + p.monthlyCost, 0)
   const yearly = subs.reduce((s, p) => s + p.yearlyCost, 0)
-  // The example drops the card chrome (Figma 1661:2356)
-  const card = isDemo ? 'flex flex-col gap-4 py-4 lg:py-[25px]' : 'bg-elevated rounded-2xl shadow-card flex flex-col gap-4 p-4 lg:p-[25px]'
+  // The example uses the same cards as real results (asked for, rather than Figma 1661:2356's bare layout)
+  const card = 'bg-elevated rounded-2xl shadow-card flex flex-col gap-4 p-4 lg:p-[25px]'
 
   return (
     // ph-no-capture: analytics never record clicks or text in here
