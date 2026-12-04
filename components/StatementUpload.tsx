@@ -105,13 +105,14 @@ export default function StatementUpload({ open, onClose }: { open: boolean; onCl
             role="dialog"
             aria-modal="true"
             aria-labelledby="add-statements-title"
-            className="relative w-full sm:max-w-[978px] max-h-[92dvh] sm:max-h-[893px] sm:h-[893px] overflow-y-auto bg-elevated rounded-t-3xl sm:rounded-3xl ring-1 ring-black/[0.06] px-4 pt-6 pb-6 sm:px-[41px] sm:pt-[26px] sm:pb-11 flex flex-col"
+            className="relative w-full sm:max-w-[978px] max-h-[92dvh] sm:h-[893px] sm:max-h-[calc(100dvh-48px)] overflow-hidden bg-elevated rounded-t-3xl sm:rounded-3xl ring-1 ring-black/[0.06] px-4 pt-6 pb-6 sm:px-[41px] sm:pt-[26px] sm:pb-11 flex flex-col"
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="flex items-start justify-between gap-4">
+            {/* Short windows: the title and "Lets go" stay put, the drop box shrinks and the file list scrolls between them */}
+            <div className="flex-shrink-0 flex items-start justify-between gap-4">
               <div>
                 <h2 id="add-statements-title" className="text-subtitle-sm lg:text-subtitle text-black">Add statements</h2>
                 <p className="text-body-small text-black mt-2">PDF or CSV. 2 or more works best :)</p>
@@ -121,11 +122,12 @@ export default function StatementUpload({ open, onClose }: { open: boolean; onCl
               </button>
             </div>
 
+            <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
             <div
               onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
               onDragLeave={() => setDragging(false)}
               onDrop={(e) => { e.preventDefault(); setDragging(false); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files) }}
-              className={`mt-6 sm:mt-[30px] h-[240px] sm:h-[324px] flex-shrink-0 rounded-2xl border-[3px] border-dashed bg-white flex flex-col items-center justify-center gap-6 transition-colors ${
+              className={`mt-6 sm:mt-[30px] h-[240px] sm:h-[324px] min-h-[160px] rounded-2xl border-[3px] border-dashed bg-white flex flex-col items-center justify-center gap-6 transition-colors ${
                 dragging ? 'border-[rgba(0,81,255,0.7)]' : 'border-[rgba(0,81,255,0.3)]'
               }`}
               aria-live="polite"
@@ -148,10 +150,10 @@ export default function StatementUpload({ open, onClose }: { open: boolean; onCl
               />
             </div>
 
-            {error && <p className="mt-3 text-body-small text-irn">{error}</p>}
+            {error && <p className="flex-shrink-0 mt-3 text-body-small text-irn">{error}</p>}
 
             {own.length > 0 && (
-              <ul className="mt-7 flex flex-col gap-4">
+              <ul className="flex-shrink-0 mt-7 flex flex-col gap-4">
                 {own.map((f, i) => (
                   <li key={`${f.name}-${i}`} className="bg-black/[0.06] rounded px-4 py-3 flex items-center justify-between gap-4">
                     <span className="text-body-small-bold text-black truncate">{f.name}</span>
@@ -162,8 +164,9 @@ export default function StatementUpload({ open, onClose }: { open: boolean; onCl
                 ))}
               </ul>
             )}
+            </div>
 
-            <div className="mt-auto pt-8 flex justify-center">
+            <div className="flex-shrink-0 pt-8 flex justify-center">
               <button
                 type="button"
                 onClick={go}
