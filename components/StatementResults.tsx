@@ -34,12 +34,21 @@ function Logo({ name, size }: { name: string; size: 16 | 32 }) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={`/statement/logos/${file}.png`} alt="" width={size} height={size} className={`${box} rounded-full object-cover flex-shrink-0`} />
   }
+  // No logo: the initial on a pale tint of one of the site's colours, picked from the name so it never changes
+  const colour = INITIAL_COLOURS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % INITIAL_COLOURS.length]
   return (
-    <span className={`${box} rounded-full bg-black/[0.06] flex items-center justify-center flex-shrink-0 font-[family-name:var(--font-ui)] font-bold text-black ${size === 32 ? 'text-[13px]' : 'text-[8px]'}`} aria-hidden>
+    <span
+      className={`${box} rounded-full flex items-center justify-center flex-shrink-0 font-[family-name:var(--font-ui)] font-bold ${size === 32 ? 'text-[13px]' : 'text-[8px]'}`}
+      style={{ background: `${colour}29`, color: colour }}
+      aria-hidden
+    >
       {name.charAt(0).toUpperCase()}
     </span>
   )
 }
+
+/** Magenta, Navy, Amber, Green, Cyan */
+const INITIAL_COLOURS = ['#F13B68', '#32344D', '#FFA100', '#6ECA27', '#43D3FF']
 
 /** Figma date strip labels sit evenly across the line, so each third covers its own span of days */
 const STOPS = [1, 14, 21, 28]
