@@ -6,6 +6,7 @@ import { Card, PrimaryButton, SectionTitle } from './ui'
 import StatementUpload from './StatementUpload'
 import { analyse, combine, type CategoryTotal, type RegularPayment } from '@/lib/statement/analyse'
 import { CANCEL_LINKS } from '@/lib/statement/cancel'
+import type { Category } from '@/lib/statement/merchants'
 import { useStatements } from '@/lib/statement/store'
 
 const money = (n: number, dp = 0) =>
@@ -96,6 +97,9 @@ function PaymentRow({ p }: { p: RegularPayment }) {
     </li>
   )
 }
+
+/** Bills left out of the Subscriptions list */
+const NOT_SWITCHABLE: Category[] = ['councilTax', 'water', 'housing']
 
 const RING_COLOURS = ['#F13B68', '#32344D', '#FFA100', '#6ECA27', '#43D3FF']
 
@@ -207,8 +211,8 @@ export default function StatementResults() {
     )
   }
 
-  // Subscriptions and bills you could cancel or switch; rent and mortgage are left out
-  const subs = a.regular.filter((p) => (p.kind === 'subscription' || p.kind === 'bill') && p.category !== 'housing')
+  // Regular payments you can cancel or switch. Council tax and water can't be, and rent and mortgage would swamp the totals.
+  const subs = a.regular.filter((p) => (p.kind === 'subscription' || p.kind === 'bill') && !NOT_SWITCHABLE.includes(p.category))
   const monthly = subs.reduce((s, p) => s + p.monthlyCost, 0)
   const yearly = subs.reduce((s, p) => s + p.yearlyCost, 0)
   // The example uses the same cards as real results (asked for, rather than Figma 1661:2356's bare layout)
