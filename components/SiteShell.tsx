@@ -15,6 +15,7 @@ export default function SiteShell({
   headingInPage = false,
   reviewed,
   hideTitle = false,
+  simpleFooter = false,
   children,
 }: {
   title: string
@@ -27,6 +28,8 @@ export default function SiteShell({
   reviewed?: string
   /** The page draws its own hero (statement analyser), so the title row is kept only for search engines */
   hideTitle?: boolean
+  /** Statement analyser pages: footer runs full width, without the calculator links */
+  simpleFooter?: boolean
   children: React.ReactNode
 }) {
   const navHref = navHrefFor(currentHref)
@@ -81,7 +84,7 @@ export default function SiteShell({
 
           {children}
 
-          <Footer currentHref={currentHref} showTools={showTools} reviewed={reviewed} />
+          <Footer currentHref={currentHref} showTools={showTools} reviewed={reviewed} simple={simpleFooter} />
 
         </div>
       </div>

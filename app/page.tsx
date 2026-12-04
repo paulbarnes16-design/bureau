@@ -60,6 +60,7 @@ export default function Home() {
       title="Bank Statement Analyser"
       currentHref="/"
       hideTitle
+      simpleFooter
       schemas={[WEBSITE_SCHEMA, ORGANIZATION_SCHEMA, buildAppSchema(`${SITE_URL}${PATH}`, DESCRIPTION, 'GBP', 'Bank Statement Analyser'), buildFaqSchema(faqs)]}
     >
       <StatementAnalyser faqs={faqs} howItWorks={HOW_IT_WORKS.statement} />

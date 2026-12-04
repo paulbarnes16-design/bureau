@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function StatementResultsPage() {
   return (
-    <SiteShell title="Your statement results" currentHref="/statement-analyser/results" hideTitle>
+    <SiteShell title="Your statement results" currentHref="/statement-analyser/results" hideTitle simpleFooter>
       <StatementResults />
     </SiteShell>
   )
