@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Card, PrimaryButton, SectionTitle } from './ui'
 import StatementUpload from './StatementUpload'
@@ -49,22 +49,59 @@ function dayPosition(day: number) {
   return ((seg + (d - STOPS[seg]) / (STOPS[seg + 1] - STOPS[seg])) / 3) * 100
 }
 
-function DateStrip({ payments }: { payments: RegularPayment[] }) {
+const ordinal = (n: number) => {
+  const t = n % 100
+  if (t >= 11 && t <= 13) return `${n}th`
+  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`
+}
+const payDay = (p: RegularPayment) => Number(p.payments[p.payments.length - 1].date.slice(8, 10))
+
+/** Which payment is highlighted, and whether it came from the strip (shows the small card) or the list */
+type Highlight = { key: string; from: 'strip' | 'list' } | null
+
+/** Mouse hover highlights; a tap (touch) picks it, and tapping elsewhere clears it (see StatementResults) */
+const isTouch = (e: React.MouseEvent) => {
+  const t = (e.nativeEvent as PointerEvent).pointerType
+  return t === 'touch' || t === 'pen'
+}
+
+function DateStrip({ payments, highlight, setHighlight }: { payments: RegularPayment[]; highlight: Highlight; setHighlight: (h: Highlight) => void }) {
   return (
-    <div aria-hidden>
+    <div>
       <div className="relative h-4 mx-2">
         {payments.map((p) => {
-          const last = p.payments[p.payments.length - 1]
-          const day = Number(last.date.slice(8, 10))
+          const day = payDay(p)
+          const pos = dayPosition(day)
+          const active = highlight?.key === p.key
+          const faded = highlight && !active
+          // Near the ends the card lines up with the logo's edge so it stays inside the card
+          const align = pos < 12 ? 'left-0' : pos > 88 ? 'right-0' : 'left-1/2 -translate-x-1/2'
           return (
-            <span key={p.key} className="absolute top-0 -translate-x-1/2" style={{ left: `${dayPosition(day)}%` }}>
+            <button
+              key={p.key}
+              type="button"
+              aria-label={`${p.name}, ${pence(p.amount)}, goes out on the ${ordinal(day)}`}
+              className={`absolute top-0 -translate-x-1/2 rounded-full transition-[transform,opacity] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${active ? 'z-10 scale-125' : ''} ${faded ? 'opacity-30' : ''}`}
+              style={{ left: `${pos}%` }}
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHighlight({ key: p.key, from: 'strip' }) }}
+              onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHighlight(null) }}
+              onFocus={() => setHighlight({ key: p.key, from: 'strip' })}
+              onBlur={() => setHighlight(null)}
+              onClick={(e) => { if (isTouch(e)) setHighlight({ key: p.key, from: 'strip' }) }}
+            >
               <Logo name={p.name} size={16} />
-            </span>
+              {active && highlight?.from === 'strip' && (
+                <span role="tooltip" className={`absolute bottom-full mb-2 ${align} w-max max-w-[240px] bg-elevated rounded-2xl shadow-card px-4 py-3 text-left pointer-events-none`}>
+                  <span className="block text-body-small-bold text-black">{p.name}</span>
+                  <span className="block text-body-small text-subdued">{pence(p.amount)} · goes out on the {ordinal(day)}</span>
+                </span>
+              )}
+            </button>
           )
         })}
       </div>
-      <div className="mt-1 h-px bg-black/[0.16] rounded-full" />
-      <div className="relative h-4 mt-1 mx-2">
+      <div className="mt-1 h-px bg-black/[0.16] rounded-full" aria-hidden />
+      <div className="relative h-4 mt-1 mx-2" aria-hidden>
         {STOPS.map((d) => (
           <span key={d} className="absolute -translate-x-1/2 text-marginal text-black" style={{ left: `${dayPosition(d)}%` }}>{d}</span>
         ))}
@@ -73,10 +110,16 @@ function DateStrip({ payments }: { payments: RegularPayment[] }) {
   )
 }
 
-function PaymentRow({ p }: { p: RegularPayment }) {
+function PaymentRow({ p, highlight, setHighlight }: { p: RegularPayment; highlight: Highlight; setHighlight: (h: Highlight) => void }) {
   const action = actionFor(p.name, p.category, p.payments[0]?.description)
+  const active = highlight?.key === p.key
   return (
-    <li className="flex items-center gap-3 py-[3px]">
+    <li
+      className={`flex items-center gap-3 py-[3px] -mx-2 px-2 rounded-lg transition-colors duration-150 ${active ? 'bg-black/[0.04]' : ''}`}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHighlight({ key: p.key, from: 'list' }) }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHighlight(null) }}
+      onClick={(e) => { if (isTouch(e)) setHighlight({ key: p.key, from: 'list' }) }}
+    >
       <Logo name={p.name} size={32} />
       <div className="min-w-0 flex-1">
         <p className="text-body-small-bold text-black truncate">{p.name}</p>
@@ -103,6 +146,16 @@ function PaymentRow({ p }: { p: RegularPayment }) {
   )
 }
 
+/** Touch screens: tapping outside the area clears what a tap highlighted */
+function useTapAway(ref: React.RefObject<HTMLElement | null>, on: boolean, clear: () => void) {
+  useEffect(() => {
+    if (!on) return
+    const away = (e: PointerEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) clear() }
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [ref, on, clear])
+}
+
 /** Bills left out of the Subscriptions list */
 const NOT_SWITCHABLE: Category[] = ['councilTax', 'water', 'housing']
 
@@ -110,6 +163,9 @@ const RING_COLOURS = ['#F13B68', '#32344D', '#FFA100', '#6ECA27', '#43D3FF']
 
 /** Figma Spending ring: the four biggest categories plus everything else, with round-capped gaps */
 function SpendingRing({ spending }: { spending: CategoryTotal[] }) {
+  const [active, setActive] = useState<number | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  useTapAway(ref, active !== null, () => setActive(null))
   const sorted = [...spending].filter((s) => s.monthly > 0).sort((a, b) => b.monthly - a.monthly)
   const parts = sorted.length > 5
     ? [...sorted.slice(0, 4).map((s) => ({ label: s.label, value: s.monthly })), { label: 'Everything else', value: sorted.slice(4).reduce((t, s) => t + s.monthly, 0) }]
@@ -145,10 +201,20 @@ function SpendingRing({ spending }: { spending: CategoryTotal[] }) {
   })
 
   const pct = (v: number) => `${(v / (C * 2)) * 100}%`
+  // Hover with a mouse, tap on touch screens, Tab with a keyboard
+  const handlers = (i: number) => ({
+    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === 'mouse') setActive(i) },
+    onPointerLeave: (e: React.PointerEvent) => { if (e.pointerType === 'mouse') setActive(null) },
+    onFocus: () => setActive(i),
+    onBlur: () => setActive(null),
+    onClick: (e: React.MouseEvent) => { if (isTouch(e)) setActive(i) },
+  })
+  const fade = (i: number) => (active !== null && active !== i ? 'opacity-30' : '')
+  const current = active !== null ? parts[active] : null
   const shift = { start: 'translate(0, -50%)', end: 'translate(-100%, -50%)', middle: 'translate(-50%, -50%)' }
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-4">
+    <div ref={ref} className="flex-1 flex flex-col items-center justify-center gap-4">
       {/* Labels keep 100px either side on bigger screens, so the ring shrinks rather than labels leaving the card. Text stays 13px. */}
       <div className="w-full sm:px-[100px] flex justify-center">
         <div className="relative w-full max-w-[560px]">
@@ -156,32 +222,57 @@ function SpendingRing({ spending }: { spending: CategoryTotal[] }) {
             {parts.length === 1 ? (
               <circle cx={C} cy={C} r={R} fill="none" stroke={RING_COLOURS[0]} strokeWidth={STROKE} />
             ) : (
-              arcs.map((a) => <path key={a.label} d={a.d} fill="none" stroke={a.colour} strokeWidth={STROKE} strokeLinecap="round" />)
+              arcs.map((a, i) => (
+                <g key={a.label} {...handlers(i)} className="cursor-pointer">
+                  <path d={a.d} fill="none" stroke={a.colour} strokeWidth={active === i ? 18 : STROKE} strokeLinecap="round" className={`transition-[stroke-width,opacity] duration-150 ${fade(i)}`} />
+                  {/* Wider invisible stroke so the thin segment is easy to hover or tap */}
+                  <path d={a.d} fill="none" stroke="transparent" strokeWidth={40} pointerEvents="stroke" />
+                </g>
+              ))
             )}
           </svg>
-          {arcs.map((a) => (
-            <span
+          {arcs.map((a, i) => (
+            <button
               key={a.label}
-              aria-hidden
-              className={`hidden sm:block absolute w-max max-w-[100px] text-body-small-bold text-black ${a.anchor === 'end' ? 'text-right' : a.anchor === 'middle' ? 'text-center' : 'text-left'}`}
+              type="button"
+              aria-label={`${a.label}: ${money(parts[i].value)} a month, ${Math.round((parts[i].value / monthly) * 100)}% of spending`}
+              {...handlers(i)}
+              className={`hidden sm:block absolute w-max max-w-[100px] rounded text-body-small-bold text-black outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${a.anchor === 'end' ? 'text-right' : a.anchor === 'middle' ? 'text-center' : 'text-left'}`}
               style={{ left: pct(a.lx), top: pct(a.ly), transform: shift[a.anchor] }}
             >
               {a.label}
-            </span>
+            </button>
           ))}
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-body-small text-black" aria-hidden>
-            <strong>{money(monthly)} per month.</strong>
-            <span>{money(monthly * 12)} per year</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-body-small text-black pointer-events-none" aria-live="polite">
+            {current ? (
+              <>
+                <strong>{current.label}</strong>
+                <span>{money(current.value)} per month</span>
+                <span>{Math.round((current.value / monthly) * 100)}% of spending</span>
+              </>
+            ) : (
+              <>
+                <strong>{money(monthly)} per month.</strong>
+                <span>{money(monthly * 12)} per year</span>
+              </>
+            )}
           </div>
         </div>
       </div>
       {/* Phones: labels outside the ring would run off the screen, so they're listed underneath */}
-      <ul className="sm:hidden w-full flex flex-col gap-2" aria-hidden>
+      <ul className="sm:hidden w-full flex flex-col gap-1">
         {arcs.map((a, i) => (
-          <li key={a.label} className="flex items-center gap-2 text-body-small text-black">
-            <span className="size-2.5 rounded-full flex-shrink-0" style={{ background: a.colour }} />
-            <span className="flex-1">{a.label}</span>
-            <span className="tabular-nums">{money(parts[i].value)}</span>
+          <li key={a.label}>
+            <button
+              type="button"
+              {...handlers(i)}
+              className={`w-full -mx-2 px-2 py-1 rounded-lg flex items-center gap-2 text-left text-body-small text-black transition-colors ${active === i ? 'bg-black/[0.04]' : ''}`}
+              style={{ width: 'calc(100% + 16px)' }}
+            >
+              <span className="size-2.5 rounded-full flex-shrink-0" style={{ background: a.colour }} />
+              <span className="flex-1">{a.label}</span>
+              <span className="tabular-nums">{money(parts[i].value)}</span>
+            </button>
           </li>
         ))}
       </ul>
@@ -210,6 +301,10 @@ function ExampleBanner() {
 export default function StatementResults() {
   const { files, isDemo } = useStatements()
   const [uploadOpen, setUploadOpen] = useState(false)
+  const [highlight, setHighlight] = useState<Highlight>(null)
+  const subsRef = useRef<HTMLElement>(null)
+  const clearHighlight = useCallback(() => setHighlight(null), [])
+  useTapAway(subsRef, highlight !== null, clearHighlight)
 
   const transactions = useMemo(() => combine(files.map((f) => f.transactions)), [files])
   const a = useMemo(() => (transactions.length ? analyse(transactions) : null), [transactions])
@@ -241,7 +336,7 @@ export default function StatementResults() {
       <p className="text-subtitle-sm lg:text-subtitle text-black" aria-hidden>{isDemo ? 'Example results' : 'Results'}</p>
 
       <div className="mt-6 lg:mt-[41px] grid lg:grid-cols-2 gap-4 lg:gap-10 items-start">
-        <section className={card}>
+        <section ref={subsRef} className={card}>
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-card-title text-black">Subscriptions</h2>
@@ -260,9 +355,9 @@ export default function StatementResults() {
 
           {subs.length > 0 ? (
             <>
-              <div className="mt-4 lg:mt-8"><DateStrip payments={subs} /></div>
+              <div className="mt-4 lg:mt-8"><DateStrip payments={subs} highlight={highlight} setHighlight={setHighlight} /></div>
               <ul className="mt-6 lg:mt-12 flex flex-col gap-4">
-                {subs.map((p) => <PaymentRow key={p.key} p={p} />)}
+                {subs.map((p) => <PaymentRow key={p.key} p={p} highlight={highlight} setHighlight={setHighlight} />)}
               </ul>
             </>
           ) : (
