@@ -41,6 +41,9 @@ export const CATEGORY: Record<Category, { label: string; kind: 'subscription' | 
   other: { label: 'Other', kind: 'spending' },
 }
 
+/** Credit card payments, told apart from loans so Switch can go to the right comparison page */
+export const CREDIT_CARD = /PAYPAL CREDIT|BARCLAYCARD|AMEX|AMERICAN EXPRESS|CAPITAL ONE|VANQUIS|AQUA CARD|MBNA|CREDIT CARD/
+
 /** Known names, matched against the cleaned-up description. Order matters: the first match wins. */
 const KNOWN: [RegExp, string, Category][] = [
   // Streaming, music, apps and software
@@ -107,7 +110,8 @@ const KNOWN: [RegExp, string, Category][] = [
   // Insurance
   [/INSURANCE|ADMIRAL|AVIVA|DIRECT LINE|CHURCHILL|HASTINGS|\bLV\b|LIVERPOOL VICTORIA|\bAXA\b|AGEAS|ESURE|SHEILAS|ZURICH|LEGAL ?& ?GENERAL|ROYAL LONDON|VITALITY|BUPA|PETPLAN|BOUGHT BY MANY|MANYPETS|DEFAQTO|ALLIANZ|\bRAC\b|\bAA\b INSURANCE|GREEN FLAG|SIMPLY BUSINESS/, 'Insurance', 'insurance'],
   // Credit
-  [/LOAN|FINANCE|KLARNA|CLEARPAY|PAYPAL CREDIT|BARCLAYCARD|AMEX|AMERICAN EXPRESS|CAPITAL ONE|VANQUIS|AQUA CARD|MBNA|CREDIT CARD|ZOPA|NOVUNA|BLACK HORSE|MOTONOVO/, 'Credit', 'credit'],
+  [CREDIT_CARD, 'Credit', 'credit'],
+  [/LOAN|FINANCE|KLARNA|CLEARPAY|ZOPA|NOVUNA|BLACK HORSE|MOTONOVO/, 'Credit', 'credit'],
   [/MORTGAGE|\bRENT\b|LETTINGS|ESTATE AGENT|HOUSING ASSOC/, 'Housing', 'housing'],
   // Everyday spending
   [/TESCO|SAINSBURY|ASDA|MORRISONS|\bALDI\b|\bLIDL\b|WAITROSE|CO-?OP|\bM ?& ?S\b|MARKS ?& ?SPENCER|M&S SIMPLY|OCADO|ICELAND|FARMFOODS|\bSPAR\b|ONE STOP|BUDGENS|NISA|COSTCO/, 'Groceries', 'groceries'],

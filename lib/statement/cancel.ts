@@ -1,4 +1,4 @@
-import type { Category } from './merchants'
+import { CREDIT_CARD, type Category } from './merchants'
 
 /**
  * Official cancel pages, keyed by the names in merchants.ts. Each link was opened and checked
@@ -42,8 +42,12 @@ export const SWITCH_LINKS: Partial<Record<Category, string>> = {
   credit: 'https://www.moneysupermarket.com/loans/',
 }
 
+/** Credit cards switch by moving the balance to a 0% card. Checked on 4 December 2026. */
+const CREDIT_CARD_SWITCH = 'https://www.moneysupermarket.com/credit-cards/balance-transfer/'
+
 /** Where a regular payment's button goes: switch for bills on a comparison site, otherwise cancel, with a search when we have no official page */
-export function actionFor(name: string, category: Category): { label: 'Cancel' | 'Switch'; url: string; note?: string } {
+export function actionFor(name: string, category: Category, description = ''): { label: 'Cancel' | 'Switch'; url: string; note?: string } {
+  if (category === 'credit' && CREDIT_CARD.test(description.toUpperCase())) return { label: 'Switch', url: CREDIT_CARD_SWITCH }
   const sw = SWITCH_LINKS[category]
   if (sw) return { label: 'Switch', url: sw }
   const c = CANCEL_LINKS[name]

@@ -74,7 +74,7 @@ function DateStrip({ payments }: { payments: RegularPayment[] }) {
 }
 
 function PaymentRow({ p }: { p: RegularPayment }) {
-  const action = actionFor(p.name, p.category)
+  const action = actionFor(p.name, p.category, p.payments[0]?.description)
   return (
     <li className="flex items-center gap-3 py-[3px]">
       <Logo name={p.name} size={32} />
