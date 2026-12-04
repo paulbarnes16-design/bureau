@@ -30,7 +30,7 @@ export const CATEGORY: Record<Category, { label: string; kind: 'subscription' | 
   tvLicence: { label: 'TV licence', kind: 'bill', tip: 'You only need one if you watch live TV or BBC iPlayer.' },
   insurance: { label: 'Insurance', kind: 'bill', tip: 'Renewal quotes are often higher than new-customer prices elsewhere, so compare before it renews.' },
   credit: { label: 'Loans and credit cards', kind: 'bill' },
-  housing: { label: 'Rent and mortgage', kind: 'bill' },
+  housing: { label: 'Rent or mortgage', kind: 'bill' },
   groceries: { label: 'Groceries', kind: 'spending' },
   eatingOut: { label: 'Eating out and takeaways', kind: 'spending' },
   transport: { label: 'Transport and fuel', kind: 'spending' },

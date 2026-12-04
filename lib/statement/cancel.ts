@@ -1,3 +1,5 @@
+import type { Category } from './merchants'
+
 /**
  * Official cancel pages, keyed by the names in merchants.ts. Each link was opened and checked
  * on 3 November 2026; re-check them when adding to this list, as help pages move.
@@ -22,4 +24,29 @@ export const CANCEL_LINKS: Record<string, { url: string; note?: string }> = {
     note: 'Annual plans paid monthly can have a cancellation fee',
   },
   ChatGPT: { url: 'https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription' },
+  // Added and checked on 4 December 2026
+  'Disney+': { url: 'https://www.disneyplus.com/account/subscription', note: 'Sign in, then cancel under Subscription' },
+  Dropbox: { url: 'https://help.dropbox.com/plans/downgrade-dropbox-individual-plans' },
+  'TV licence': { url: 'https://www.tvlicensing.co.uk/check-if-you-need-one/topics/telling-us-you-dont-need-a-tv-licence', note: 'Only if you no longer watch live TV or BBC iPlayer' },
+}
+
+/**
+ * Bills people switch rather than cancel go to a comparison site for their type.
+ * Plain links, no affiliate tracking. Checked on 4 December 2026.
+ */
+export const SWITCH_LINKS: Partial<Record<Category, string>> = {
+  broadband: 'https://www.uswitch.com/broadband/',
+  mobile: 'https://www.uswitch.com/mobiles/',
+  energy: 'https://www.uswitch.com/gas-electricity/',
+  insurance: 'https://www.moneysupermarket.com/insurance/',
+  credit: 'https://www.moneysupermarket.com/loans/',
+}
+
+/** Where a regular payment's button goes: switch for bills on a comparison site, otherwise cancel, with a search when we have no official page */
+export function actionFor(name: string, category: Category): { label: 'Cancel' | 'Switch'; url: string; note?: string } {
+  const sw = SWITCH_LINKS[category]
+  if (sw) return { label: 'Switch', url: sw }
+  const c = CANCEL_LINKS[name]
+  if (c) return { label: 'Cancel', ...c }
+  return { label: 'Cancel', url: `https://www.google.com/search?q=${encodeURIComponent(`how to cancel ${name} UK`)}` }
 }

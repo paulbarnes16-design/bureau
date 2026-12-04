@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Card, PrimaryButton, SectionTitle } from './ui'
 import StatementUpload from './StatementUpload'
 import { analyse, combine, type CategoryTotal, type RegularPayment } from '@/lib/statement/analyse'
-import { CANCEL_LINKS } from '@/lib/statement/cancel'
+import { actionFor } from '@/lib/statement/cancel'
 import type { Category } from '@/lib/statement/merchants'
 import { useStatements } from '@/lib/statement/store'
 
@@ -74,7 +74,7 @@ function DateStrip({ payments }: { payments: RegularPayment[] }) {
 }
 
 function PaymentRow({ p }: { p: RegularPayment }) {
-  const cancel = CANCEL_LINKS[p.name]
+  const action = actionFor(p.name, p.category)
   return (
     <li className="flex items-center gap-3 py-[3px]">
       <Logo name={p.name} size={32} />
@@ -87,12 +87,17 @@ function PaymentRow({ p }: { p: RegularPayment }) {
         <p className="text-marginal text-black">{money(p.yearlyCost)} per year</p>
       </div>
       <div className="w-px h-[25px] bg-black/[0.16] mx-2 sm:mx-3 flex-shrink-0" />
-      <div className="w-[38px] flex-shrink-0">
-        {cancel && (
-          <a href={cancel.url} target="_blank" rel="noopener noreferrer" title={cancel.note} className="text-marginal text-black hover:text-irn hover:underline">
-            Cancel
-          </a>
-        )}
+      <div className="w-[42px] flex-shrink-0">
+        <a
+          href={action.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={action.note}
+          aria-label={`${action.label} ${p.name}`}
+          className="text-marginal text-black hover:text-irn hover:underline"
+        >
+          {action.label}
+        </a>
       </div>
     </li>
   )
@@ -139,26 +144,37 @@ function SpendingRing({ spending }: { spending: CategoryTotal[] }) {
     }
   })
 
+  const pct = (v: number) => `${(v / (C * 2)) * 100}%`
+  const shift = { start: 'translate(0, -50%)', end: 'translate(-100%, -50%)', middle: 'translate(-50%, -50%)' }
+
   return (
     <div className="flex-1 flex flex-col items-center justify-center gap-4">
-      <svg viewBox="0 0 560 560" className="w-full max-w-[560px] overflow-visible" role="img" aria-label={`Spending of ${money(monthly)} a month: ${parts.map((p) => `${p.label} ${money(p.value)}`).join(', ')}`}>
-        {parts.length === 1 ? (
-          <circle cx={C} cy={C} r={R} fill="none" stroke={RING_COLOURS[0]} strokeWidth={STROKE} />
-        ) : (
-          arcs.map((a) => <path key={a.label} d={a.d} fill="none" stroke={a.colour} strokeWidth={STROKE} strokeLinecap="round" />)
-        )}
-        {arcs.map((a) => (
-          <text key={a.label} x={a.lx} y={a.ly} textAnchor={a.anchor} dominantBaseline="middle" className="hidden sm:inline font-[family-name:var(--font-ui)] font-bold" fontSize="13" fill="#000">
-            {a.label}
-          </text>
-        ))}
-        <text x={C} y={C - 9} textAnchor="middle" dominantBaseline="middle" className="font-[family-name:var(--font-ui)] font-bold" fontSize="13" fill="#000">
-          {money(monthly)} per month.
-        </text>
-        <text x={C} y={C + 9} textAnchor="middle" dominantBaseline="middle" className="font-[family-name:var(--font-ui)]" fontSize="13" fill="#000">
-          {money(monthly * 12)} per year
-        </text>
-      </svg>
+      {/* Labels keep 100px either side on bigger screens, so the ring shrinks rather than labels leaving the card. Text stays 13px. */}
+      <div className="w-full sm:px-[100px] flex justify-center">
+        <div className="relative w-full max-w-[560px]">
+          <svg viewBox="0 0 560 560" className="block w-full" role="img" aria-label={`Spending of ${money(monthly)} a month: ${parts.map((p) => `${p.label} ${money(p.value)}`).join(', ')}`}>
+            {parts.length === 1 ? (
+              <circle cx={C} cy={C} r={R} fill="none" stroke={RING_COLOURS[0]} strokeWidth={STROKE} />
+            ) : (
+              arcs.map((a) => <path key={a.label} d={a.d} fill="none" stroke={a.colour} strokeWidth={STROKE} strokeLinecap="round" />)
+            )}
+          </svg>
+          {arcs.map((a) => (
+            <span
+              key={a.label}
+              aria-hidden
+              className={`hidden sm:block absolute w-max max-w-[100px] text-body-small-bold text-black ${a.anchor === 'end' ? 'text-right' : a.anchor === 'middle' ? 'text-center' : 'text-left'}`}
+              style={{ left: pct(a.lx), top: pct(a.ly), transform: shift[a.anchor] }}
+            >
+              {a.label}
+            </span>
+          ))}
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-body-small text-black" aria-hidden>
+            <strong>{money(monthly)} per month.</strong>
+            <span>{money(monthly * 12)} per year</span>
+          </div>
+        </div>
+      </div>
       {/* Phones: labels outside the ring would run off the screen, so they're listed underneath */}
       <ul className="sm:hidden w-full flex flex-col gap-2" aria-hidden>
         {arcs.map((a, i) => (
