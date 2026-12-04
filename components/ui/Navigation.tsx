@@ -10,12 +10,14 @@ const ph = () => (window as { posthog?: { capture: (e: string, p?: object) => vo
 
 /**
  * Figma: Navigation (Default, Variant2 open, Variant3 mobile).
- * Site header: logo on the left, "calculators" (desktop) / "menu" (mobile) on the right.
+ * Site header: logo on the left, "statement analyser" and "calculators" (desktop) / "menu" (mobile) on the right.
+ * On mobile the statement analyser is the first item in the menu.
  * Opening it expands the header in place and pushes the page down:
  * desktop adds a row of calculator names (Variant2); mobile adds a list of "<name> calculator" links (MobileOpen).
  */
 export default function Navigation({ currentHref, showTools }: { currentHref?: string; showTools: boolean }) {
   const [open, setOpen] = useState(false)
+  const onAnalyser = currentHref === '/' || !!currentHref?.startsWith('/statement-analyser')
 
   useEffect(() => {
     if (!open) return
@@ -32,6 +34,15 @@ export default function Navigation({ currentHref, showTools }: { currentHref?: s
           <Tag variant="nav">Beta</Tag>
         </div>
         {showTools && (
+          <div className="flex items-center gap-[45px]">
+          {/* Figma 1322:1418: "statement analyser" (the home page) sits 45px left of "calculators" on desktop */}
+          <Link
+            href="/"
+            aria-current={onAnalyser ? 'page' : undefined}
+            className="hidden lg:block py-2 text-nav lowercase text-black hover:text-irn transition-colors"
+          >
+            statement analyser
+          </Link>
           <button
             type="button"
             onClick={() => { setOpen((o) => !o); if (!open) ph()?.capture('menu_opened') }}
@@ -48,6 +59,7 @@ export default function Navigation({ currentHref, showTools }: { currentHref?: s
               <path d="M10.25 1.75l-6 6 6 6" />
             </svg>
           </button>
+          </div>
         )}
       </div>
 
@@ -64,6 +76,16 @@ export default function Navigation({ currentHref, showTools }: { currentHref?: s
           >
             {/* Mobile: list, 8px below the header row, links 24px apart */}
             <ul className="lg:hidden flex flex-col gap-6 pt-4 pb-2">
+              <li>
+                <Link
+                  href="/"
+                  onClick={() => setOpen(false)}
+                  aria-current={onAnalyser ? 'page' : undefined}
+                  className="block text-nav !leading-[19px] lowercase text-black hover:text-irn transition-colors"
+                >
+                  statement analyser
+                </Link>
+              </li>
               {MAIN_NAV.map((t) => (
                 <li key={t.href}>
                   <Link

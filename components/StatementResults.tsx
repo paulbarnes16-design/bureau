@@ -201,7 +201,7 @@ export default function StatementResults() {
         <Card>
           <SectionTitle title="No statements loaded" />
           <p className="text-body-small text-black">Statements are only kept while the page is open, so they&apos;re gone after a refresh. Add them again to see your results.</p>
-          <Link href="/statement-analyser"><PrimaryButton>Upload statements</PrimaryButton></Link>
+          <Link href="/"><PrimaryButton>Upload statements</PrimaryButton></Link>
         </Card>
       </div>
     )

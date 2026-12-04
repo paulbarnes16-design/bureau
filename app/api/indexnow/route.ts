@@ -4,6 +4,7 @@ const KEY = '4ef557cc5f4441358f35811b7624b76e'
 const HOST = 'bureau.money'
 const URLS = [
   'https://bureau.money',
+  'https://bureau.money/compound-interest-calculator',
   'https://bureau.money/isa-calculator',
   'https://bureau.money/isa-calculator/cash-isa-limit-2027',
   'https://bureau.money/isa-calculator/max-isa-every-year',

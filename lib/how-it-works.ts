@@ -134,7 +134,7 @@ export const HOW_IT_WORKS: Record<'compound' | 'mortgage' | 'loan' | 'pension' |
 
 /** Question pages linked from each main calculator's FAQ card. */
 export const RELATED: Record<string, RelatedLink[]> = {
-  '/': [{ href: '/how-much-will-10000-grow', title: 'How much will £10,000 grow?' }],
+  '/compound-interest-calculator': [{ href: '/how-much-will-10000-grow', title: 'How much will £10,000 grow?' }],
   '/mortgage-calculator': [
     { href: '/mortgage-calculator/250000-mortgage', title: 'What are the monthly repayments on a £250,000 mortgage?' },
     { href: '/mortgage-overpayment-calculator', title: 'How much could overpaying my mortgage save?' },

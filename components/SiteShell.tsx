@@ -38,7 +38,7 @@ export default function SiteShell({
       ? [
           ...schemas,
           buildBreadcrumbSchema([
-            { name: parent.title, url: `${SITE_URL}${parent.href === '/' ? '/' : parent.href}` },
+            { name: parent.title, url: `${SITE_URL}${parent.href}` },
             { name: title, url: `${SITE_URL}${currentHref}` },
           ]),
         ]

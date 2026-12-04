@@ -3,14 +3,14 @@ import type { MetadataRoute } from 'next'
 // Update a page's `updated` date only when its content actually changes, so Google keeps trusting it.
 // /privacy is left out on purpose: it's marked noindex.
 const PAGES: { path: string; updated: string; priority: number }[] = [
-  { path: '', updated: '2026-10-28', priority: 1 },
+  { path: '', updated: '2026-12-04', priority: 1 },
+  { path: '/compound-interest-calculator', updated: '2026-12-04', priority: 0.9 },
   { path: '/us', updated: '2026-10-14', priority: 0.9 },
   { path: '/mortgage-calculator', updated: '2026-10-28', priority: 0.9 },
   { path: '/mortgage-overpayment-calculator', updated: '2026-10-10', priority: 0.8 },
   { path: '/loan-calculator', updated: '2026-10-14', priority: 0.9 },
   { path: '/pension-calculator', updated: '2026-10-28', priority: 0.9 },
   { path: '/isa-calculator', updated: '2026-10-28', priority: 0.9 },
-  { path: '/statement-analyser', updated: '2026-11-03', priority: 0.9 },
   { path: '/mixed-income-calculator', updated: '2026-10-28', priority: 0.9 },
   { path: '/isa-calculator/cash-isa-limit-2027', updated: '2026-10-28', priority: 0.8 },
   { path: '/isa-calculator/max-isa-every-year', updated: '2026-10-28', priority: 0.7 },

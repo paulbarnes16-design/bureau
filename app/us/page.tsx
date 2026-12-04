@@ -9,9 +9,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://bureau.money/us',
     languages: {
-      'en-GB': 'https://bureau.money',
+      'en-GB': 'https://bureau.money/compound-interest-calculator',
       'en-US': 'https://bureau.money/us',
-      'x-default': 'https://bureau.money',
+      'x-default': 'https://bureau.money/compound-interest-calculator',
     },
   },
 }

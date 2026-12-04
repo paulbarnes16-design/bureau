@@ -42,7 +42,7 @@ export const LOCALES: Record<string, LocaleConfig> = {
           'Free compound interest calculator. See exactly how your savings and investments grow over time.',
         type: 'website',
         locale: 'en_GB',
-        url: 'https://bureau.money',
+        url: 'https://bureau.money/compound-interest-calculator',
         siteName: 'Bureau',
       },
       twitter: {
@@ -52,7 +52,7 @@ export const LOCALES: Record<string, LocaleConfig> = {
       },
       robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
     },
-    appSchema: buildAppSchema('https://bureau.money', 'Free compound interest calculator. Enter your starting balance, interest rate, and monthly contributions to see exactly how your savings or investments grow over time.', 'GBP'),
+    appSchema: buildAppSchema('https://bureau.money/compound-interest-calculator', 'Free compound interest calculator. Enter your starting balance, interest rate, and monthly contributions to see exactly how your savings or investments grow over time.', 'GBP'),
     faqSchema: buildFaqSchema(faqsUK),
   },
   us: {
