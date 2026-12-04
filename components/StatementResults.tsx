@@ -2,115 +2,202 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Card, FieldTitle, PercentInput, PrimaryButton, SectionTitle } from './ui'
-import { analyse, combine, type RegularPayment } from '@/lib/statement/analyse'
+import { Card, PrimaryButton, SectionTitle } from './ui'
+import StatementUpload from './StatementUpload'
+import { analyse, combine, type CategoryTotal, type RegularPayment } from '@/lib/statement/analyse'
 import { CANCEL_LINKS } from '@/lib/statement/cancel'
-import { CATEGORY } from '@/lib/statement/merchants'
-import { clearStatements, useStatements } from '@/lib/statement/store'
-
-const ph = () => (window as { posthog?: { capture: (e: string, p?: object) => void } }).posthog
+import { useStatements } from '@/lib/statement/store'
 
 const money = (n: number, dp = 0) =>
   `${n < 0 ? '−' : ''}£${Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp })}`
 const pence = (n: number) => money(n, 2)
-const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 const FREQ_LABEL = { weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Quarterly', yearly: 'Yearly', once: 'Seen once' } as const
 
-const BANKS = ['Barclays', 'HSBC', 'First Direct', 'Lloyds', 'Halifax', 'Bank of Scotland', 'NatWest', 'RBS', 'Santander', 'Nationwide', 'TSB', 'Monzo', 'Starling', 'Revolut', 'Chase', 'Virgin Money', 'Co-op Bank', 'Metro Bank', 'Other']
+/** Brand logos, keyed by the names in merchants.ts. Anything else shows its initial. */
+const LOGOS: Record<string, string> = {
+  Netflix: 'netflix',
+  Spotify: 'spotify',
+  'Disney+': 'disney-plus',
+  EE: 'ee',
+  'Virgin Media': 'virgin-media',
+  Dropbox: 'dropbox',
+  'YouTube Premium': 'youtube',
+  Apple: 'icloud',
+}
 
-function PaymentRow({ p, removed, onToggle }: { p: RegularPayment; removed?: boolean; onToggle?: () => void }) {
-  const cancelLink = CANCEL_LINKS[p.name]
+function Logo({ name, size }: { name: string; size: 16 | 32 }) {
+  const file = LOGOS[name]
+  const box = size === 32 ? 'size-8' : 'size-4'
+  if (file) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={`/statement/logos/${file}.png`} alt="" width={size} height={size} className={`${box} rounded-full object-cover flex-shrink-0`} />
+  }
   return (
-    <div className="py-3 flex items-start justify-between gap-3 border-t border-black/[0.06] first:border-t-0">
-      <div className="min-w-0">
-        <p className={`text-body-small-bold truncate ${removed ? 'line-through text-black/40' : 'text-black'}`}>{p.name}</p>
-        <p className="text-marginal text-subdued mt-1">
-          {FREQ_LABEL[p.frequency]} · {pence(p.amount)}
-          {p.frequency === 'once' && ' · could be yearly or new'}
-          {p.priceRise && (
-            <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-irn/15 text-irn text-marginal-bold">
-              Up from {pence(p.priceRise.from)}
+    <span className={`${box} rounded-full bg-black/[0.06] flex items-center justify-center flex-shrink-0 font-[family-name:var(--font-ui)] font-bold text-black ${size === 32 ? 'text-[13px]' : 'text-[8px]'}`} aria-hidden>
+      {name.charAt(0).toUpperCase()}
+    </span>
+  )
+}
+
+/** Figma date strip labels sit evenly across the line, so each third covers its own span of days */
+const STOPS = [1, 14, 21, 28]
+function dayPosition(day: number) {
+  const d = Math.min(Math.max(day, 1), 28)
+  const seg = d <= 14 ? 0 : d <= 21 ? 1 : 2
+  return ((seg + (d - STOPS[seg]) / (STOPS[seg + 1] - STOPS[seg])) / 3) * 100
+}
+
+function DateStrip({ payments }: { payments: RegularPayment[] }) {
+  return (
+    <div aria-hidden>
+      <div className="relative h-4 mx-2">
+        {payments.map((p) => {
+          const last = p.payments[p.payments.length - 1]
+          const day = Number(last.date.slice(8, 10))
+          return (
+            <span key={p.key} className="absolute top-0 -translate-x-1/2" style={{ left: `${dayPosition(day)}%` }}>
+              <Logo name={p.name} size={16} />
             </span>
-          )}
-        </p>
-        {cancelLink && (
-          <p className="text-marginal mt-1">
-            <a href={cancelLink.url} target="_blank" rel="noopener noreferrer" className="underline text-black hover:text-irn">
-              How to cancel ↗
-            </a>
-            {cancelLink.note && <span className="text-subdued"> · {cancelLink.note}</span>}
-          </p>
-        )}
+          )
+        })}
       </div>
-      <div className="flex items-center gap-3 flex-shrink-0">
-        <span className="text-body-small text-black tabular-nums">{money(p.yearlyCost)}/yr</span>
-        {onToggle && (
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-pressed={removed}
-            className={`text-body-small-bold rounded-full px-3 py-1.5 transition-colors ${
-              removed ? 'bg-irn text-white' : 'ring-1 ring-inset ring-black/[0.12] text-black hover:bg-black/5'
-            }`}
-          >
-            {removed ? 'Removed' : 'Remove?'}
-          </button>
-        )}
+      <div className="mt-1 h-px bg-black/[0.16] rounded-full" />
+      <div className="relative h-4 mt-1 mx-2">
+        {STOPS.map((d) => (
+          <span key={d} className="absolute -translate-x-1/2 text-marginal text-black" style={{ left: `${dayPosition(d)}%` }}>{d}</span>
+        ))}
       </div>
     </div>
   )
 }
 
+function PaymentRow({ p }: { p: RegularPayment }) {
+  const cancel = CANCEL_LINKS[p.name]
+  return (
+    <li className="flex items-center gap-3 py-[3px]">
+      <Logo name={p.name} size={32} />
+      <div className="min-w-0 flex-1">
+        <p className="text-body-small-bold text-black truncate">{p.name}</p>
+        <p className="text-body-small text-black">{FREQ_LABEL[p.frequency]}</p>
+      </div>
+      <div className="text-right flex-shrink-0">
+        <p className="text-body-small-bold text-black tabular-nums">{pence(p.amount)}</p>
+        <p className="text-marginal text-black">{money(p.yearlyCost)} per year</p>
+      </div>
+      <div className="w-px h-[25px] bg-black/[0.16] mx-2 sm:mx-3 flex-shrink-0" />
+      <div className="w-[38px] flex-shrink-0">
+        {cancel && (
+          <a href={cancel.url} target="_blank" rel="noopener noreferrer" title={cancel.note} className="text-marginal text-black hover:text-irn hover:underline">
+            Cancel
+          </a>
+        )}
+      </div>
+    </li>
+  )
+}
+
+const RING_COLOURS = ['#F13B68', '#32344D', '#FFA100', '#6ECA27', '#43D3FF']
+
+/** Figma Spending ring: the four biggest categories plus everything else, with round-capped gaps */
+function SpendingRing({ spending }: { spending: CategoryTotal[] }) {
+  const sorted = [...spending].filter((s) => s.monthly > 0).sort((a, b) => b.monthly - a.monthly)
+  const parts = sorted.length > 5
+    ? [...sorted.slice(0, 4).map((s) => ({ label: s.label, value: s.monthly })), { label: 'Everything else', value: sorted.slice(4).reduce((t, s) => t + s.monthly, 0) }]
+    : sorted.map((s) => ({ label: s.label, value: s.monthly }))
+  const monthly = parts.reduce((t, p) => t + p.value, 0)
+
+  const C = 280
+  const R = 205
+  const STROKE = 12
+  const GAP = parts.length > 1 ? 7 : 0 // degrees between segments, before the round caps
+  const point = (deg: number, r: number) => {
+    const rad = ((deg - 90) * Math.PI) / 180
+    return [C + r * Math.cos(rad), C + r * Math.sin(rad)]
+  }
+  let angle = GAP / 2
+  const arcs = parts.map((p, i) => {
+    const sweep = Math.max((p.value / monthly) * 360 - GAP, 0.5)
+    const start = angle
+    const end = angle + sweep
+    angle = end + GAP
+    const [x1, y1] = point(start, R)
+    const [x2, y2] = point(end, R)
+    const mid = (start + end) / 2
+    const [lx, ly] = point(mid, R + 30)
+    return {
+      d: `M ${x1} ${y1} A ${R} ${R} 0 ${sweep > 180 ? 1 : 0} 1 ${x2} ${y2}`,
+      colour: RING_COLOURS[i],
+      label: p.label,
+      lx,
+      ly,
+      anchor: (Math.abs(lx - C) < 20 ? 'middle' : lx > C ? 'start' : 'end') as 'middle' | 'start' | 'end',
+    }
+  })
+
+  return (
+    <div className="flex-1 flex flex-col items-center justify-center gap-4">
+      <svg viewBox="0 0 560 560" className="w-full max-w-[560px] overflow-visible" role="img" aria-label={`Spending of ${money(monthly)} a month: ${parts.map((p) => `${p.label} ${money(p.value)}`).join(', ')}`}>
+        {parts.length === 1 ? (
+          <circle cx={C} cy={C} r={R} fill="none" stroke={RING_COLOURS[0]} strokeWidth={STROKE} />
+        ) : (
+          arcs.map((a) => <path key={a.label} d={a.d} fill="none" stroke={a.colour} strokeWidth={STROKE} strokeLinecap="round" />)
+        )}
+        {arcs.map((a) => (
+          <text key={a.label} x={a.lx} y={a.ly} textAnchor={a.anchor} dominantBaseline="middle" className="hidden sm:inline font-[family-name:var(--font-ui)] font-bold" fontSize="13" fill="#000">
+            {a.label}
+          </text>
+        ))}
+        <text x={C} y={C - 9} textAnchor="middle" dominantBaseline="middle" className="font-[family-name:var(--font-ui)] font-bold" fontSize="13" fill="#000">
+          {money(monthly)} per month.
+        </text>
+        <text x={C} y={C + 9} textAnchor="middle" dominantBaseline="middle" className="font-[family-name:var(--font-ui)]" fontSize="13" fill="#000">
+          {money(monthly * 12)} per year
+        </text>
+      </svg>
+      {/* Phones: labels outside the ring would run off the screen, so they're listed underneath */}
+      <ul className="sm:hidden w-full flex flex-col gap-2" aria-hidden>
+        {arcs.map((a, i) => (
+          <li key={a.label} className="flex items-center gap-2 text-body-small text-black">
+            <span className="size-2.5 rounded-full flex-shrink-0" style={{ background: a.colour }} />
+            <span className="flex-1">{a.label}</span>
+            <span className="tabular-nums">{money(parts[i].value)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Figma example: a black strip pinned to the bottom of the window */
+function ExampleBanner() {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 h-12 bg-black px-4 lg:px-[160px] flex items-center justify-between" aria-hidden>
+      {[0, 1, 2, 3].map((i) => (
+        <span key={i} className="contents">
+          {i > 0 && <span className={`font-[family-name:var(--font-wide)] font-bold text-[24px] leading-none text-[#f2f2f2] translate-y-1 ${i > 1 ? 'hidden sm:inline' : ''}`}>*</span>}
+          <span className={`font-[family-name:var(--font-wide)] font-bold text-[15px] text-[#f2f2f2] ${i > 1 ? 'hidden sm:inline' : ''}`}>Example</span>
+        </span>
+      ))}
+    </div>
+  )
+}
 
 /**
- * Results for the statements read on the upload page. They're only held in memory,
- * so a refresh or a new tab has nothing to show and sends people back to upload.
+ * Results for the statements read in the Add statements lightbox (Figma 1613:767), or the example (Figma 1661:2356).
+ * They're only held in memory, so a refresh or a new tab has nothing to show and sends people back to upload.
  */
 export default function StatementResults() {
   const { files, isDemo } = useStatements()
-  const [removed, setRemoved] = useState<Set<string>>(new Set())
-  const [savingsRate, setSavingsRate] = useState(4)
-  const [showTransactions, setShowTransactions] = useState(false)
-  const [bank, setBank] = useState('')
-  const [reported, setReported] = useState(false)
+  const [uploadOpen, setUploadOpen] = useState(false)
 
   const transactions = useMemo(() => combine(files.map((f) => f.transactions)), [files])
   const a = useMemo(() => (transactions.length ? analyse(transactions) : null), [transactions])
-  const minBalance = files.length && files.every((f) => f.minBalance !== undefined) ? Math.min(...files.map((f) => f.minBalance!)) : undefined
-  const checked = files.reduce((s, f) => s + f.checked, 0)
-  const matched = files.reduce((s, f) => s + f.matched, 0)
-
-  const toggle = (p: RegularPayment) => {
-    setRemoved((prev) => {
-      const next = new Set(prev)
-      if (next.has(p.key)) next.delete(p.key)
-      else {
-        next.add(p.key)
-        ph()?.capture('subscription_marked_remove', { tool: 'statement', category: p.category })
-      }
-      return next
-    })
-  }
-
-  const subs = a?.regular.filter((p) => p.kind === 'subscription') ?? []
-  const bills = a?.regular.filter((p) => p.kind === 'bill') ?? []
-  const others = a?.regular.filter((p) => p.kind === 'other') ?? []
-  const regularYearly = a?.regular.reduce((s, p) => s + p.yearlyCost, 0) ?? 0
-  const subsYearly = subs.reduce((s, p) => s + p.yearlyCost, 0)
-  const removeYearly = a?.regular.filter((p) => removed.has(p.key)).reduce((s, p) => s + p.yearlyCost, 0) ?? 0
-  // Money that never left the account could have been earning interest
-  const idle = minBalance !== undefined && minBalance > 500 ? Math.floor(minBalance / 100) * 100 : 0
-  const idleInterest = (idle * savingsRate) / 100
-  const couldSave = removeYearly + idleInterest
-  const rises = a?.regular.filter((p) => p.priceRise) ?? []
-  const billTips = [...new Set(bills.map((b) => b.category))].filter((c) => CATEGORY[c].tip)
-  const maxSpend = Math.max(1, ...(a?.spending.map((s) => s.monthly) ?? [1]))
-  const balanceOk = checked === 0 ? null : matched / checked >= 0.95
 
   if (!a) {
     return (
       <div className="max-w-[805px] mx-auto w-full">
+        <h1 className="text-subtitle-sm lg:text-subtitle text-black mb-4 lg:mb-10">Results</h1>
         <Card>
           <SectionTitle title="No statements loaded" />
           <p className="text-body-small text-black">Statements are only kept while the page is open, so they&apos;re gone after a refresh. Add them again to see your results.</p>
@@ -120,176 +207,61 @@ export default function StatementResults() {
     )
   }
 
+  // Subscriptions and bills you could cancel or switch; rent and mortgage are left out
+  const subs = a.regular.filter((p) => (p.kind === 'subscription' || p.kind === 'bill') && p.category !== 'housing')
+  const monthly = subs.reduce((s, p) => s + p.monthlyCost, 0)
+  const yearly = subs.reduce((s, p) => s + p.yearlyCost, 0)
+  // The example drops the card chrome (Figma 1661:2356)
+  const card = isDemo ? 'flex flex-col gap-4 py-4 lg:py-[25px]' : 'bg-elevated rounded-2xl shadow-card flex flex-col gap-4 p-4 lg:p-[25px]'
+
   return (
     // ph-no-capture: analytics never record clicks or text in here
-    <div className="ph-no-capture max-w-[805px] mx-auto w-full space-y-4 lg:space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-body-small text-black">{isDemo ? 'Example statement' : `${files.length} ${files.length === 1 ? 'statement' : 'statements'} read`}</p>
-        <div className="flex gap-4">
-          <Link href="/statement-analyser" className="text-body-small text-black underline hover:text-irn">{isDemo ? 'Use my own' : 'Add more'}</Link>
-          <Link href="/statement-analyser" onClick={clearStatements} className="text-body-small text-black underline hover:text-irn">Start again</Link>
-        </div>
+    <div className={`ph-no-capture ${isDemo ? 'pb-16' : ''}`}>
+      {/* The page's h1 is kept for screen readers by SiteShell; the example hides the title but keeps its space */}
+      <p className={`text-subtitle-sm lg:text-subtitle text-black ${isDemo ? 'invisible' : ''}`} aria-hidden>Results</p>
+
+      <div className="mt-6 lg:mt-[41px] grid lg:grid-cols-2 gap-4 lg:gap-10 items-start">
+        <section className={card}>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-card-title text-black">Subscriptions</h2>
+              <p className="text-body-small text-black mt-3">
+                <strong>{money(monthly)} per month</strong>{' '}{money(yearly)} per year
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUploadOpen(true)}
+              className="h-10 px-4 rounded-full bg-white ring-1 ring-inset ring-black/[0.12] text-body-small-bold text-black whitespace-nowrap hover:bg-black/[0.04] transition-colors"
+            >
+              Add statements
+            </button>
+          </div>
+
+          {subs.length > 0 ? (
+            <>
+              <div className="mt-4 lg:mt-8"><DateStrip payments={subs} /></div>
+              <ul className="mt-6 lg:mt-12 flex flex-col gap-4">
+                {subs.map((p) => <PaymentRow key={p.key} p={p} />)}
+              </ul>
+            </>
+          ) : (
+            <p className="text-body-small text-black">We didn&apos;t find any subscriptions or bills in these statements.</p>
+          )}
+        </section>
+
+        <section className={`${card} lg:min-h-[678px]`}>
+          <h2 className="text-card-title text-black">Spending</h2>
+          {a.spending.some((s) => s.monthly > 0) ? (
+            <SpendingRing spending={a.spending} />
+          ) : (
+            <p className="text-body-small text-black">No spending found in these statements.</p>
+          )}
+        </section>
       </div>
-      <Card>
-        <SectionTitle title={isDemo ? 'Example' : 'Results'} />
-        <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-          {[
-            ['Regular payments a year', money(regularYearly)],
-            ['Subscriptions a year', money(subsYearly)],
-            ['You could save a year', money(couldSave)],
-            ['Spending a month', money(a.spending.reduce((s, c) => s + c.monthly, 0))],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <p className="text-marginal text-subdued">{label}</p>
-              <p className="text-number text-black mt-1">{value}</p>
-            </div>
-          ))}
-        </div>
-        <p className="text-body-small text-black">
-          From {fmtDate(a.from)} to {fmtDate(a.to)} we found <strong>{a.regular.length} regular payments</strong> costing{' '}
-          <strong>{money(regularYearly)} a year</strong>, including <strong>{subs.length} subscriptions</strong>.
-          {rises.length > 0 && <> <strong>{rises.length}</strong> went up in price.</>}
-          {removed.size === 0 && subs.length > 0 && <> Tap <strong>Remove?</strong> on anything you don&apos;t use to see what you&apos;d save.</>}
-          {removeYearly > 0 && <> Removing the ones you&apos;ve marked saves <strong>{money(removeYearly)} a year</strong>.</>}
-        </p>
-      </Card>
 
-      {subs.length > 0 && (
-        <Card>
-          <SectionTitle title="Subscriptions" tag={`${money(subsYearly)}/yr`} />
-          <div>{subs.map((p) => <PaymentRow key={p.key} p={p} removed={removed.has(p.key)} onToggle={() => toggle(p)} />)}</div>
-        </Card>
-      )}
-
-      {bills.length > 0 && (
-        <Card>
-          <SectionTitle title="Bills" tag={`${money(bills.reduce((s, p) => s + p.yearlyCost, 0))}/yr`} />
-          <div>{bills.map((p) => <PaymentRow key={p.key} p={p} />)}</div>
-          {billTips.length > 0 && (
-            <ul className="pt-4 border-t border-black/[0.06] space-y-2">
-              {billTips.map((c) => (
-                <li key={c} className="text-body-small text-black">
-                  <strong>{CATEGORY[c].label}:</strong> {CATEGORY[c].tip}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      )}
-
-      {others.length > 0 && (
-        <Card>
-          <SectionTitle title="Other regular payments" />
-          <p className="text-body-small text-subdued">Direct debits, standing orders and repeat payments we couldn&apos;t put in a group.</p>
-          <div>{others.map((p) => <PaymentRow key={p.key} p={p} removed={removed.has(p.key)} onToggle={() => toggle(p)} />)}</div>
-        </Card>
-      )}
-
-      {idle > 0 && (
-        <Card>
-          <SectionTitle title="Money sitting idle" />
-          <p className="text-body-small text-black">
-            At least <strong>{money(idle)}</strong> stayed in your account the whole time. In an easy-access savings account at{' '}
-            {savingsRate}% it would earn about <strong>{money(idleInterest)} a year</strong>.
-          </p>
-          <div className="max-w-[240px]">
-            <FieldTitle label="Savings rate to compare" help="An easy-access savings rate you could get, used for money left idle" />
-            <PercentInput value={savingsRate} onChange={setSavingsRate} max={20} />
-          </div>
-        </Card>
-      )}
-
-      <Card>
-        <SectionTitle title="Where your money goes" tag="A month" />
-        <div className="space-y-2.5">
-          {a.spending.map((s) => (
-            <div key={s.category} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3">
-              <span className="text-data text-black truncate">{s.label}</span>
-              <div className="h-2 rounded-full bg-black/[0.06] overflow-hidden">
-                <div className="h-full rounded-full bg-irn" style={{ width: `${(s.monthly / maxSpend) * 100}%` }} />
-              </div>
-              <span className="text-data text-black tabular-nums">{money(s.monthly)}</span>
-            </div>
-          ))}
-        </div>
-        {a.fees > 0 && (
-          <p className="text-body-small text-black pt-4 border-t border-black/[0.06]">
-            <strong>Bank fees and interest: {pence(a.fees)}</strong> over this period. {CATEGORY.fees.tip}
-          </p>
-        )}
-      </Card>
-
-      <Card>
-        <SectionTitle title="Check we read it right" />
-        <p className="text-body-small text-black">
-          We read <strong>{a.transactionCount} transactions</strong>: {pence(a.moneyIn)} in and {pence(a.moneyOut)} out.{' '}
-          {balanceOk === true && <>Every running balance on the statement matches, so nothing was missed. ✓</>}
-          {balanceOk === false && (
-            <span className="text-irn">
-              Only {matched} of {checked} running balances matched, so some rows may be wrong. Check the list below.
-            </span>
-          )}
-          {balanceOk === null && <>This statement has no running balance, so check the totals against it.</>}
-        </p>
-        <button
-          type="button"
-          onClick={() => setShowTransactions((v) => !v)}
-          className="self-start text-body-small-bold text-white bg-black rounded-full px-4 py-2 hover:opacity-80 transition-opacity"
-        >
-          {showTransactions ? 'Hide transactions' : 'Show transactions'}
-        </button>
-        {showTransactions && (
-          <div className="overflow-x-auto max-h-[480px] overflow-y-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-black/[0.06] sticky top-0">
-                  {['Date', 'Description', 'Amount'].map((h) => (
-                    <th key={h} className={`text-data-bold text-black px-3 py-3 ${h === 'Amount' ? 'text-right' : 'text-left'}`}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.map((t, i) => (
-                  <tr key={i} className={i % 2 === 1 ? 'bg-black/[0.03]' : ''}>
-                    <td className="px-3 py-2 text-data text-black whitespace-nowrap">{fmtDate(t.date)}</td>
-                    <td className="px-3 py-2 text-data text-black">{t.description}</td>
-                    <td className={`px-3 py-2 text-right tabular-nums whitespace-nowrap ${t.amount > 0 ? 'text-data-bold' : 'text-data'} text-black`}>
-                      {t.amount > 0 ? '+' : ''}{pence(t.amount)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {!isDemo && (
-          <div className="pt-4 border-t border-black/[0.06]">
-            <p className="text-body-small text-subdued mb-2">Didn&apos;t work for your bank? Tell us which one. Only the bank&apos;s name is sent.</p>
-            {reported ? (
-              <p className="text-body-small text-black">Thanks, we&apos;ll look at {bank} statements.</p>
-            ) : (
-              <div className="flex gap-2">
-                <select
-                  value={bank}
-                  onChange={(e) => setBank(e.target.value)}
-                  className="flex-1 bg-white ring-1 ring-inset ring-black/[0.12] rounded-xl h-10 px-3 text-body-small text-black outline-none"
-                >
-                  <option value="">Choose your bank</option>
-                  {BANKS.map((b) => <option key={b}>{b}</option>)}
-                </select>
-                <button
-                  type="button"
-                  disabled={!bank}
-                  onClick={() => { ph()?.capture('statement_bank_problem', { tool: 'statement', bank }); setReported(true) }}
-                  className="text-body-small-bold text-white bg-black rounded-full px-4 disabled:opacity-30"
-                >
-                  Send
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </Card>
+      {isDemo && <ExampleBanner />}
+      <StatementUpload open={uploadOpen} onClose={() => setUploadOpen(false)} />
     </div>
   )
 }
