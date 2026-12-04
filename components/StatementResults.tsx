@@ -237,8 +237,8 @@ export default function StatementResults() {
   return (
     // ph-no-capture: analytics never record clicks or text in here
     <div className={`ph-no-capture ${isDemo ? 'pb-16' : ''}`}>
-      {/* The page's h1 is kept for screen readers by SiteShell; the example hides the title but keeps its space */}
-      <p className={`text-subtitle-sm lg:text-subtitle text-black ${isDemo ? 'invisible' : ''}`} aria-hidden>Results</p>
+      {/* The page's h1 is kept for screen readers by SiteShell */}
+      <p className="text-subtitle-sm lg:text-subtitle text-black" aria-hidden>{isDemo ? 'Example results' : 'Results'}</p>
 
       <div className="mt-6 lg:mt-[41px] grid lg:grid-cols-2 gap-4 lg:gap-10 items-start">
         <section className={card}>
