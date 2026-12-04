@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Card, PrimaryButton, SectionTitle } from './ui'
+import { Card, PrimaryButton, SecondaryButton, SectionTitle } from './ui'
 import StatementUpload from './StatementUpload'
 import { analyse, combine, type CategoryTotal, type RegularPayment } from '@/lib/statement/analyse'
 import { actionFor } from '@/lib/statement/cancel'
 import type { Category } from '@/lib/statement/merchants'
 import { useStatements } from '@/lib/statement/store'
+import type { Transaction } from '@/lib/statement/types'
 
 const money = (n: number, dp = 0) =>
   `${n < 0 ? '−' : ''}£${Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp })}`
@@ -124,35 +125,56 @@ function PaymentRow({ p, highlight, setHighlight }: { p: RegularPayment; highlig
   const active = highlight?.key === p.key
   return (
     <li
-      className={`flex items-center gap-3 py-[3px] -mx-2 px-2 rounded-lg transition-colors duration-150 ${active ? 'bg-black/[0.04]' : ''}`}
+      className={`flex items-center gap-3 min-h-[38px] -mx-2 px-2 rounded-lg transition-colors duration-150 ${active ? 'bg-black/[0.04]' : ''}`}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHighlight({ key: p.key, from: 'list' }) }}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHighlight(null) }}
       onClick={(e) => { if (isTouch(e)) setHighlight({ key: p.key, from: 'list' }) }}
     >
       <Logo name={p.name} size={32} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 flex flex-col gap-0.5">
         <p className="text-body-small-bold text-black truncate">{p.name}</p>
         <p className="text-body-small text-black">{FREQ_LABEL[p.frequency]}</p>
       </div>
-      <div className="text-right flex-shrink-0">
-        <p className="text-body-small-bold text-black tabular-nums">{pence(p.amount)}</p>
-        <p className="text-marginal text-black">{money(p.yearlyCost)} per year</p>
-      </div>
-      <div className="w-px h-[25px] bg-black/[0.16] mx-2 sm:mx-3 flex-shrink-0" />
-      <div className="w-[42px] flex-shrink-0">
+      {/* Figma SubListItem: figures and the Cancel / Switch pill, 24px apart */}
+      <div className="flex items-center gap-3 sm:gap-6 flex-shrink-0">
+        <div className="text-right flex flex-col gap-0.5">
+          <p className="text-body-small-bold text-black tabular-nums">{pence(p.amount)}</p>
+          <p className="text-marginal text-black whitespace-nowrap">{money(p.yearlyCost)} per year</p>
+        </div>
         <a
           href={action.url}
           target="_blank"
           rel="noopener noreferrer"
           title={action.note}
           aria-label={`${action.label} ${p.name}`}
-          className="text-marginal text-black hover:text-irn hover:underline"
+          className="rounded-full bg-black/[0.06] px-3 py-1 text-marginal-bold text-black whitespace-nowrap hover:bg-black/[0.12] transition-colors"
         >
           {action.label}
         </a>
       </div>
     </li>
   )
+}
+
+/**
+ * Every transaction read, as a CSV made in the browser: nothing is sent anywhere.
+ * Descriptions starting with = + - @ get a leading ' so spreadsheets don't run them as formulas.
+ */
+function exportTransactions(txs: Transaction[]) {
+  const cell = (v: string) => {
+    const safe = /^[=+\-@]/.test(v) ? `'${v}` : v
+    return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  }
+  const rows = ['Date,Description,Amount,Balance', ...txs.map((t) => [t.date, cell(t.description), t.amount.toFixed(2), t.balance?.toFixed(2) ?? ''].join(','))]
+  const url = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }))
+  try {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'statement-transactions.csv'
+    a.click()
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 100)
+  }
 }
 
 /** Touch screens: tapping outside the area clears what a tap highlighted */
@@ -181,8 +203,9 @@ function SpendingRing({ spending }: { spending: CategoryTotal[] }) {
     : sorted.map((s) => ({ label: s.label, value: s.monthly }))
   const monthly = parts.reduce((t, p) => t + p.value, 0)
 
-  const C = 280
-  const R = 205
+  // Figma: the chart area is 529px tall with a ~400px ring
+  const C = 264.5
+  const R = 200
   const STROKE = 12
   const GAP = parts.length > 1 ? 7 : 0 // degrees between segments, before the round caps
   const point = (deg: number, r: number) => {
@@ -226,8 +249,8 @@ function SpendingRing({ spending }: { spending: CategoryTotal[] }) {
     <div ref={ref} className="flex-1 flex flex-col items-center justify-center gap-4">
       {/* Labels keep 100px either side on bigger screens, so the ring shrinks rather than labels leaving the card. Text stays 13px. */}
       <div className="w-full sm:px-[100px] flex justify-center">
-        <div className="relative w-full max-w-[560px]">
-          <svg viewBox="0 0 560 560" className="block w-full" role="img" aria-label={`Spending of ${money(monthly)} a month: ${parts.map((p) => `${p.label} ${money(p.value)}`).join(', ')}`}>
+        <div className="relative w-full max-w-[529px]">
+          <svg viewBox="0 0 529 529" className="block w-full" role="img" aria-label={`Spending of ${money(monthly)} a month: ${parts.map((p) => `${p.label} ${money(p.value)}`).join(', ')}`}>
             {parts.length === 1 ? (
               <circle cx={C} cy={C} r={R} fill="none" stroke={RING_COLOURS[0]} strokeWidth={STROKE} />
             ) : (
@@ -336,7 +359,7 @@ export default function StatementResults() {
   const monthly = subs.reduce((s, p) => s + p.monthlyCost, 0)
   const yearly = subs.reduce((s, p) => s + p.yearlyCost, 0)
   // The example uses the same cards as real results (asked for, rather than Figma 1661:2356's bare layout)
-  const card = 'bg-elevated rounded-2xl shadow-card flex flex-col gap-4 p-4 lg:p-[25px]'
+  const card = 'bg-elevated rounded-2xl shadow-card flex flex-col gap-6 p-4 lg:p-6'
 
   return (
     // ph-no-capture: analytics never record clicks or text in here
@@ -344,19 +367,20 @@ export default function StatementResults() {
       {/* The page's h1 is kept for screen readers by SiteShell */}
       <p className="text-subtitle-sm lg:text-subtitle text-black" aria-hidden>{isDemo ? 'Example results' : 'Results'}</p>
 
-      <div className="mt-6 lg:mt-[41px] grid lg:grid-cols-2 gap-4 lg:gap-10 items-start">
+      <div className="mt-6 lg:mt-[41px] grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-10 items-start">
         <section ref={subsRef} className={card}>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-card-title text-black">Subscriptions</h2>
-              <p className="text-body-small text-black mt-3">
-                <strong>{money(monthly)} per month</strong>{' '}{money(yearly)} per year
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-card-title !leading-[22px] text-black">Subscriptions</h2>
+              <p className="text-body-small text-black flex flex-wrap gap-x-1">
+                <strong>{money(monthly)} per month</strong>
+                <span>{money(yearly)} per year</span>
               </p>
             </div>
             <button
               type="button"
               onClick={() => setUploadOpen(true)}
-              className="h-10 px-4 rounded-full bg-white ring-1 ring-inset ring-black/[0.12] text-body-small-bold text-black whitespace-nowrap hover:bg-black/[0.04] transition-colors"
+              className="h-10 px-[19px] rounded-full bg-white ring-1 ring-inset ring-black/[0.16] text-body-small-bold text-black whitespace-nowrap hover:bg-black/[0.04] transition-colors"
             >
               Add statements
             </button>
@@ -364,8 +388,8 @@ export default function StatementResults() {
 
           {subs.length > 0 ? (
             <>
-              <div className="mt-4 lg:mt-8"><DateStrip payments={subs} highlight={highlight} setHighlight={setHighlight} /></div>
-              <ul className="mt-6 lg:mt-12 flex flex-col gap-4">
+              <div className="py-6"><DateStrip payments={subs} highlight={highlight} setHighlight={setHighlight} /></div>
+              <ul className="py-4 flex flex-col gap-4">
                 {subs.map((p) => <PaymentRow key={p.key} p={p} highlight={highlight} setHighlight={setHighlight} />)}
               </ul>
             </>
@@ -374,13 +398,14 @@ export default function StatementResults() {
           )}
         </section>
 
-        <section className={`${card} lg:min-h-[678px]`}>
-          <h2 className="text-card-title text-black">Spending</h2>
+        <section className={`${card} !gap-[15px] lg:min-h-[678px]`}>
+          <h2 className="text-card-title !leading-[22px] text-black">Spending</h2>
           {a.spending.some((s) => s.monthly > 0) ? (
             <SpendingRing spending={a.spending} />
           ) : (
             <p className="text-body-small text-black">No spending found in these statements.</p>
           )}
+          <SecondaryButton onClick={() => exportTransactions(transactions)} className="self-start">Export transactions to CSV</SecondaryButton>
         </section>
       </div>
 
